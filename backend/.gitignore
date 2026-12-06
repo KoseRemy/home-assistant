@@ -1,2 +1,4 @@
 .env
 venv/
+oAuth.json
+token.json
