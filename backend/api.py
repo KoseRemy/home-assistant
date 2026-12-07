@@ -1,18 +1,18 @@
 from fastapi import FastAPI, HTTPException, status, Path
 from typing import Optional
 from pydantic import BaseModel
-import requests
-
-# Imports for loading .env and loading the key.
-import os
 from dotenv import load_dotenv
-load_dotenv()
-
-from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
+
+import requests
+import importlib
+import os
+import datetime
+
+load_dotenv()
 
 SCOPES = [
     "https://www.googleapis.com/auth/calendar.events.readonly",
@@ -25,17 +25,6 @@ app = FastAPI()
 # venv\Scripts\activate
 # uvicorn api:app --reload --port 8000    >     Server to run FastAPI
 
-# Endpoint from GOOGLE WEATHER.
-# ENDPOINT FROM PTV Live Locations.
-# Endpoint from Container AI.
-
-
-
-
-# Test
-@app.get("/api/hello") # http://127.0.0.1:8000/api/hello
-def hello():
-    return {"message": "hello"}
 
 @app.get("/api/weather") # http://127.0.0.1:8000/api/weather
 def get_weather():
@@ -56,19 +45,55 @@ def get_google_creds():
         creds = Credentials.from_authorized_user_file("token.json", SCOPES)
     if not creds or not creds.valid:
         if creds and creds.expired and creds.refresh_token:
-            creds.refresh(Request())
-    else:
-      flow = InstalledAppFlow.from_client_secrets_file(
-          "oAuth.json", SCOPES
-      )
-      creds = flow.run_local_server(port=0)
-    with open("token.json", "w") as token:
-      token.write(creds.to_json())
+            request = importlib.import_module("google.auth.transport.requests").Request()
+            creds.refresh(request)
+        else:
+            flow = InstalledAppFlow.from_client_secrets_file(
+                "oAuth.json", SCOPES
+            )
+            creds = flow.run_local_server(port=0)
+        with open("token.json", "w") as token:
+            token.write(creds.to_json())
     return creds
+
+@app.get("/api/calendar") # http://127.0.0.1:8000/api/calendar
+def get_calendar():
+  creds = get_google_creds()
+  try:
+    service = build("calendar", "v3", credentials=creds)
+
+    # Call the Calendar API
+    now = datetime.datetime.now(tz=datetime.timezone.utc).isoformat()
+    print("Getting the upcoming 10 events")
+    events_result = (
+        service.events()
+        .list(
+            calendarId="primary",
+            timeMin=now,
+            maxResults=10,
+            singleEvents=True,
+            orderBy="startTime",
+        )
+        .execute()
+    )
+    events = events_result.get("items", [])
+    results = []
+    for event in events:
+      results.append({
+        "summary": event.get("summary"),
+        "start": event.get("start").get("dateTime", event.get("start").get("date")), #dateTime if exists, else gets date
+        "end": event.get("end").get("dateTime", event.get("end").get("date")), #dateTime if exists, else gets date
+         "location" : event.get("location")
+      })
+
+    return results
+  except HttpError as error:
+    return {"error": str(error)}
+
 
 @app.get("/api/gmail") # http://127.0.0.1:8000/api/gmail
 def get_gmail():
-  get_google_creds()
+  creds = get_google_creds()
   try:
     service = build("gmail", "v1", credentials=creds)
     MAX_RESULTS = 5
@@ -94,5 +119,5 @@ def get_gmail():
     return emails
 
   except HttpError as error:
-    return {"error": str(os.error)}
+    return {"error": str(error)}
 
