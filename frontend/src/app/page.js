@@ -1,9 +1,18 @@
+"use client";
+import { useState, useEffect } from "react";
 const tabs = ["Dashboard", "Weather", "PTV", "Calendar", "Settings"];
+const currDate = new Date();
+const USERNAME = "Remy";
 
 const today = {
-  name: "Remy",
-  date: "Tuesday, 8 December 2026",
-  rmitWeek: "Week 4",
+  name: USERNAME,
+  date: currDate.toLocaleDateString("en-AU", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }),
+  rmitWeek: "Week x",
 };
 
 const weatherToday = {
@@ -16,24 +25,6 @@ const weatherToday = {
 };
 
 const outfit = "T-shirt and shorts. Bring sunscreen, UV is very high this afternoon.";
-
-const hourlyWeather = [
-  { id: 1, time: "9am", icon: "☀️", temp: 18 },
-  { id: 2, time: "11am", icon: "☀️", temp: 21 },
-  { id: 3, time: "1pm", icon: "⛅", temp: 24 },
-  { id: 4, time: "3pm", icon: "⛅", temp: 26 },
-  { id: 5, time: "5pm", icon: "☁️", temp: 24 },
-  { id: 6, time: "7pm", icon: "☁️", temp: 20 },
-  { id: 7, time: "9pm", icon: "🌙", temp: 17 },
-];
-
-const emails = [
-  { id: 1, from: "RMIT", subject: "Assignment reminder", snippet: "Your assignment is due Friday at 11:59pm..." },
-  { id: 2, from: "JB Hi-Fi", subject: "Order shipped", snippet: "Good news, your order is on its way..." },
-  { id: 3, from: "CSIT Society", subject: "End of year event", snippet: "Join us this Friday for our end of year..." },
-  { id: 4, from: "GitHub", subject: "New sign-in to your account", snippet: "We noticed a new sign-in from Windows..." },
-  { id: 5, from: "PTV", subject: "Planned works this weekend", snippet: "Buses replace trains between Broadmeadows..." },
-];
 
 const ptvOptions = [
   { id: 1, place: "RMIT", departs: "8:12am", arrives: "9:05am" },
@@ -50,6 +41,62 @@ const timetable = [
 ];
 
 export default function Home() {
+  const [currentWeatherDay, setCurrentWeatherDay] = useState(0);
+  const [weather, setWeather] = useState(null);
+  const [weatherByDay, setWeatherByDay] = useState(null);
+  const [todayWeather, setTodayWeather] = useState({
+    tempHigh      : "",
+    tempLow       : "",
+    rainChance    : "",
+    uvIndex       : "",
+    weatherIcon   : "",
+    sunriseTime   : "",
+    sunsetTime    : "",
+    weatherHourly : [],
+    }
+  );
+  const [emails, setEmails] = useState([]);
+
+  async function fetchEmail() {
+    const response = await fetch("http://localhost:8000/api/emails")
+    const data = await response.json();
+    setEmails(data);
+  }
+
+  async function fetchWeather() {
+    const response = await fetch("http://localhost:8000/api/weather")
+    const data = await response.json();
+    setWeather(data);
+
+    let weatherCollection = [];
+    for (let i = 0 ; i < 3 ; i++) {
+      let currWeather = {...todayWeather,
+        tempHigh      : data.daily.temperature_2m_max[i],
+        tempLow       : data.daily.temperature_2m_min[i],
+        rainChance    : data.daily.precipitation_probability_max[i],
+        uvIndex       : data.daily.uv_index_max[i],
+        weatherIcon   : data.daily.weather_code[i],
+        sunriseTime   : data.daily.sunrise[i],
+        sunsetTime    : data.daily.sunset[i],
+        weatherHourly : data.hourly.temperature_2m.slice(i*24, (i+1)*24)
+      }
+      currWeather.day = i;
+      weatherCollection.push(currWeather);
+    }
+    setWeatherByDay(weatherCollection);
+    setTodayWeather(weatherCollection[currentWeatherDay]);
+  }
+
+  useEffect(() => {
+    fetchWeather();
+    fetchEmail();
+    // fetchPTV();
+    // fetchCalendar();
+
+  }, []);
+
+  
+
   return (
     <div className="min-h-screen bg-zinc-100 p-6 font-sans text-zinc-900">
       <nav className="mb-6 flex gap-2 rounded-lg border border-zinc-300 bg-white p-2">
@@ -90,23 +137,22 @@ export default function Home() {
           </div>
 
           <div className="flex justify-between rounded-md border border-zinc-200 px-6 py-4">
-            {hourlyWeather.map((hour) => (
-              <div key={hour.id} className="flex flex-col items-center text-sm">
-                <span className="text-zinc-500">{hour.time}</span>
-                <span className="text-xl">{hour.icon}</span>
-                <span className="font-medium">{hour.temp}°</span>
+            {todayWeather.weatherHourly.map((temp, hour) => (
+              <div key={hour} className="flex flex-col items-center text-sm">
+                <span className="text-zinc-500">{hour}:00</span>
+                <span className="font-medium">{temp}°</span>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="rounded-lg border border-zinc-300 bg-white p-5">
+        <section className="h-110 min-w-0 overflow-y-auto rounded-lg border border-zinc-300 bg-white p-5">
           <h2 className="mb-3 text-lg font-semibold">Inbox</h2>
           <ul className="flex flex-col gap-3">
-            {emails.map((email) => (
-              <li key={email.id} className="border-b border-zinc-100 pb-2 last:border-none">
-                <p className="text-sm font-semibold">{email.from}</p>
-                <p className="text-sm">{email.subject}</p>
+            {emails.map((email, index) => (
+              <li key={index} className="border-b border-zinc-100 pb-2 last:border-none">
+                <p className="text-sm font-semibold">{email.From}</p>
+                <p className="text-sm">{email.Subject}</p>
                 <p className="truncate text-xs text-zinc-500">{email.snippet}</p>
               </li>
             ))}

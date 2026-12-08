@@ -42,6 +42,7 @@ def get_weather():
         "hourly": "temperature_2m,precipitation_probability,uv_index,weather_code",
         "timezone": "auto",
         "forecast_days": 7,
+        "current": "temperature_2m,weather_code",
     }
     response = requests.get("https://api.open-meteo.com/v1/forecast", params=params)
     return response.json()
@@ -98,8 +99,8 @@ def get_calendar():
     return {"error": str(error)}
 
 
-@app.get("/api/gmail") # http://127.0.0.1:8000/api/gmail
-def get_gmail():
+@app.get("/api/emails") # http://127.0.0.1:8000/api/emails
+def get_emails():
   creds = get_google_creds()
   try:
     service = build("gmail", "v1", credentials=creds)
