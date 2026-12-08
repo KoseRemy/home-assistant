@@ -6,6 +6,7 @@ from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
+from fastapi.middleware.cors import CORSMiddleware
 
 import requests
 import importlib
@@ -14,17 +15,23 @@ import datetime
 
 load_dotenv()
 
+
+
 SCOPES = [
     "https://www.googleapis.com/auth/calendar.events.readonly",
     "https://www.googleapis.com/auth/gmail.messages.readonly",
 ]
 
 app = FastAPI() 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["GET"],
+)
 # RUN BELOW TO RUN BACKEND IN ISOLATE
 # cd backend
 # venv\Scripts\activate
 # uvicorn api:app --reload --port 8000    >     Server to run FastAPI
-
 
 @app.get("/api/weather") # http://127.0.0.1:8000/api/weather
 def get_weather():
