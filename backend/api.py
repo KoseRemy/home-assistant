@@ -1,7 +1,6 @@
 from fastapi import FastAPI, HTTPException, status, Path
 from typing import Optional
 from pydantic import BaseModel
-from dotenv import load_dotenv
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
@@ -10,11 +9,13 @@ from fastapi.middleware.cors import CORSMiddleware
 
 import requests
 import importlib
-import os
 import datetime
 
+import os
+from dotenv import load_dotenv
 load_dotenv()
-
+LATITUDE = float(os.getenv("LATITUDE"))
+LONGITUDE = float(os.getenv("LONGITUDE"))
 
 
 SCOPES = [
@@ -36,8 +37,8 @@ app.add_middleware(
 @app.get("/api/weather") # http://127.0.0.1:8000/api/weather
 def get_weather():
     params = {
-        "latitude": -37.60,
-        "longitude": 144.94,
+        "latitude": LATITUDE,
+        "longitude": LONGITUDE,
         "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,weather_code,sunrise,sunset",
         "hourly": "temperature_2m,precipitation_probability,uv_index,weather_code",
         "timezone": "auto",

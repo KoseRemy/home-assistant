@@ -1,12 +1,17 @@
 "use client";
 import { useState, useEffect } from "react";
-const tabs = ["Dashboard", "Weather", "PTV", "Calendar", "Settings"];
 const currDate = new Date();
 const currDateChecks = currDate.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" })
-const tomorrow = new Date(currDate);
-tomorrow.setDate(tomorrow.getDate() + 1);
+const tomorrow = new Date(currDate); tomorrow.setDate(tomorrow.getDate() + 1);
 const tomorrowDateChecks = tomorrow.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" });
+
+// DETERMINES LIST OF HOURS TO DISPLAY IN CURRENT DAY FORECAST IN 24HR TIME.
+const weatherHourIndex = [
+  6,8,10,12,
+  13,14,15,16,17,18,19,20
+];
 const USERNAME = "Remy";
+const tabs = ["Dashboard", "Weather", "PTV", "Calendar", "Settings"];
 
 const today = {
   name: USERNAME,
@@ -19,15 +24,38 @@ const today = {
   rmitWeek: "Week x",
 };
 
-const weatherToday = {
-  icon: "⛅",
-  summary: "Partly cloudy",
-  high: 26,
-  low: 13,
-  rainChance: 10,
-  uv: 10,
+const weatherCodes = {
+  0:  { icon: "☀️", label: "Clear sky" },
+  1:  { icon: "🌤️", label: "Mainly clear" },
+  2:  { icon: "⛅", label: "Partly cloudy" },
+  3:  { icon: "☁️", label: "Overcast" },
+  45: { icon: "🌫️", label: "Fog" },
+  48: { icon: "🌫️", label: "Rime fog" },
+  51: { icon: "🌦️", label: "Light drizzle" },
+  53: { icon: "🌦️", label: "Drizzle" },
+  55: { icon: "🌧️", label: "Heavy drizzle" },
+  56: { icon: "🌧️", label: "Light freezing drizzle" },
+  57: { icon: "🌧️", label: "Freezing drizzle" },
+  61: { icon: "🌦️", label: "Light rain" },
+  63: { icon: "🌧️", label: "Rain" },
+  65: { icon: "🌧️", label: "Heavy rain" },
+  66: { icon: "🌧️", label: "Light freezing rain" },
+  67: { icon: "🌧️", label: "Freezing rain" },
+  71: { icon: "🌨️", label: "Light snow" },
+  73: { icon: "🌨️", label: "Snow" },
+  75: { icon: "❄️", label: "Heavy snow" },
+  77: { icon: "🌨️", label: "Snow grains" },
+  80: { icon: "🌦️", label: "Light showers" },
+  81: { icon: "🌧️", label: "Showers" },
+  82: { icon: "⛈️", label: "Violent showers" },
+  85: { icon: "🌨️", label: "Light snow showers" },
+  86: { icon: "❄️", label: "Snow showers" },
+  95: { icon: "⛈️", label: "Thunderstorm" },
+  96: { icon: "⛈️", label: "Thunderstorm with hail" },
+  99: { icon: "⛈️", label: "Severe thunderstorm with hail" },
 };
 
+// Note to self : AI recommends to bring umbrella or outfit if I were to leave from NOW.
 const outfit = "T-shirt and shorts. Bring sunscreen, UV is very high this afternoon.";
 
 const ptvOptions = [
@@ -37,14 +65,9 @@ const ptvOptions = [
   { id: 4, place: "Southern Cross", departs: "6:02pm", arrives: "6:50pm" },
 ];
 
-const timetable = [
-  { id: 1, time: "10:00am", title: "COSC2299 Lecture", location: "Building 80" },
-  { id: 2, time: "1:30pm", title: "Tutorial", location: "Building 14" },
-  { id: 3, time: "4:00pm", title: "CSIT meeting", location: "Online" },
-  { id: 4, time: "6:00pm", title: "Gym", location: "Craigieburn" },
-];
-
 export default function Home() {
+  const [currentHour, setCurrentHour] = useState(0);
+  const [currentWeather, setCurrentWeather] = useState({temperature_2m: "", weather_code: "", is_day: 1});
   const [currentWeatherDay, setCurrentWeatherDay] = useState(0);
   const [weather, setWeather] = useState(null);
   const [weatherByDay, setWeatherByDay] = useState(null);
@@ -57,6 +80,9 @@ export default function Home() {
     sunriseTime   : "",
     sunsetTime    : "",
     weatherHourly : [],
+    weatherHourlyCodes    : [],
+    weatherSelections     : [],
+    weatherIconSelections : [],
     }
   );
   const [emails, setEmails] = useState([]);
@@ -115,6 +141,7 @@ export default function Home() {
     const response = await fetch("http://localhost:8000/api/weather")
     const data = await response.json();
     setWeather(data);
+    setCurrentWeather(data.current);
 
     let weatherCollection = [];
     for (let i = 0 ; i < 3 ; i++) {
@@ -126,9 +153,22 @@ export default function Home() {
         weatherIcon   : data.daily.weather_code[i],
         sunriseTime   : data.daily.sunrise[i],
         sunsetTime    : data.daily.sunset[i],
-        weatherHourly : data.hourly.temperature_2m.slice(i*24, (i+1)*24)
+        weatherHourly : data.hourly.temperature_2m.slice(i*24, (i+1)*24),
+        weatherHourlyCodes : data.hourly.weather_code.slice(i*24, (i+1)*24)
       }
       currWeather.day = i;
+
+      // Collects select weather by specified hour -> Set the select hours in the array above.
+      let weatherSelections = [];
+      let weatherIconSelections = [];
+      for (let j = 0 ; j < currWeather.weatherHourly.length ; j++) {
+        if (weatherHourIndex.includes(j)){
+          weatherSelections.push(currWeather.weatherHourly[j]);
+          weatherIconSelections.push(currWeather.weatherHourlyCodes[j]);
+        }
+      }
+      currWeather.weatherSelections = weatherSelections;
+      currWeather.weatherIconSelections = weatherIconSelections;
       weatherCollection.push(currWeather);
     }
     setWeatherByDay(weatherCollection);
@@ -136,6 +176,7 @@ export default function Home() {
   }
 
   useEffect(() => {
+    setCurrentHour(new Date().getHours());
     fetchWeather();
     fetchEmail();
     fetchCalendar();
@@ -165,36 +206,55 @@ export default function Home() {
         </p>
       </header>
 
+      {/* WEATHER */}
       <main className="grid grid-cols-3 gap-6">
-        <section className="col-span-2 flex flex-col justify-center gap-6 rounded-lg border border-zinc-300 bg-white p-8">
-          <div className="flex gap-6">
-            <div className="flex items-center gap-4">
-              <span className="text-5xl">{weatherToday.icon}</span>
-              <div>
-                <p className="text-lg font-semibold">{weatherToday.summary}</p>
-                <p className="text-sm text-zinc-600">
-                  {weatherToday.high}° / {weatherToday.low}° · Rain {weatherToday.rainChance}% · UV {weatherToday.uv}
-                </p>
+        <section className="col-span-2 flex flex-col gap-5 rounded-lg border border-zinc-300 bg-white p-3">
+          <div className="flex gap-6 mt-3">
+            <div className="flex flex-1 flex-row gap-15">
+
+              {/* WEATHER RIGHT NOW */}
+              <div className="flex flex-col items-center ml-10">
+                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500 pb-2">Now</p>
+                <span className="text-6xl">{weatherCodes[currentWeather.weather_code]?.icon}</span>
+                <p className="text-lg font-semibold">{weatherCodes[currentWeather.weather_code]?.label}</p>
+                <p className="text-lg font-semibold">{currentWeather.temperature_2m}°</p>
               </div>
+
+              {/* WEATHER SUMMARY OF THE DAY */}
+              <div className="flex flex-col items-center ">
+                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500 pb-2">Day summary</p>
+                <span className="text-6xl">{weatherCodes[todayWeather.weatherIcon]?.icon}</span>
+                <p className="text-lg font-semibold">{weatherCodes[todayWeather.weatherIcon]?.label}</p>
+                <p className="text-lg font-semibold">{todayWeather.tempHigh}° / {todayWeather.tempLow}°</p>
+                <p className="text-sm text-zinc-600">Rain {todayWeather.rainChance}% · UV {todayWeather.uvIndex}</p>
+              </div>
+
             </div>
 
-            <div className="flex-1 rounded-md bg-zinc-50 p-3">
+            <div className="w-1/3 rounded-md bg-zinc-50 p-3">
               <p className="text-sm font-semibold">Aito outfit recommendation</p>
               <p className="text-sm text-zinc-600">{outfit}</p>
             </div>
           </div>
 
-          <div className="flex justify-between rounded-md border border-zinc-200 px-6 py-4">
-            {todayWeather.weatherHourly.map((temp, hour) => (
+          <div className="mt-auto flex justify-between rounded-md border border-zinc-200 px-6 py-6">
+            {todayWeather.weatherSelections.map((temp, hour) => (
               <div key={hour} className="flex flex-col items-center text-sm">
-                <span className="text-zinc-500">{hour}:00</span>
-                <span className="font-medium">{temp}°</span>
+                <span className="text-zinc-500">
+                  {weatherHourIndex[hour] <= 12 ? 
+                  <p>{weatherHourIndex[hour]   }AM </p> : 
+                  <p>{weatherHourIndex[hour]-12}PM </p>
+                  }
+                </span>
+                <span className="text-2xl mt-4">{weatherCodes[todayWeather.weatherIconSelections[hour]]?.icon}</span>
+                <span className="text-lg mt-0">{temp}°</span>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="h-110 min-w-0 overflow-y-auto rounded-lg border border-zinc-300 bg-white p-5">
+        {/* EMAILS */}
+        <section className="h-90 min-w-0 overflow-y-auto rounded-lg border border-zinc-300 bg-white p-5">
           <h2 className="mb-3 text-lg font-semibold">Inbox</h2>
           <ul className="flex flex-col gap-3">
             {emails.map((email, index) => (
@@ -207,6 +267,7 @@ export default function Home() {
           </ul>
         </section>
 
+        {/* PTV */}
         <section className="col-span-2 rounded-lg border border-zinc-300 bg-white p-5">
           <h2 className="text-lg font-semibold">PTV</h2>
           <p className="mb-4 text-sm text-zinc-600">Where to?</p>
@@ -214,7 +275,7 @@ export default function Home() {
             {ptvOptions.map((option) => (
               <button
                 key={option.id}
-                className="flex flex-col items-start rounded-md border border-zinc-300 p-4 text-left hover:bg-zinc-50"
+                className="h-30 flex flex-col items-start rounded-md border border-zinc-300 p-4 text-left hover:bg-zinc-50"
               >
                 <span className="font-semibold">{option.place}</span>
                 <span className="text-sm text-zinc-600">Leave {option.departs}</span>
@@ -224,7 +285,8 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="overflow-y-auto h-70 rounded-lg border border-zinc-300 bg-white p-5">
+        {/* CALENDAR */}
+        <section className="h-90 overflow-y-auto rounded-lg border border-zinc-300 bg-white p-5">
           <h2 className="mb-3 text-lg font-semibold">Upcoming</h2>
           <ul className="flex flex-col gap-3">
             {calendar.map((item) => (
