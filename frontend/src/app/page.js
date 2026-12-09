@@ -2,6 +2,10 @@
 import { useState, useEffect } from "react";
 const tabs = ["Dashboard", "Weather", "PTV", "Calendar", "Settings"];
 const currDate = new Date();
+const currDateChecks = currDate.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" })
+const tomorrow = new Date(currDate);
+tomorrow.setDate(tomorrow.getDate() + 1);
+const tomorrowDateChecks = tomorrow.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" });
 const USERNAME = "Remy";
 
 const today = {
@@ -56,6 +60,50 @@ export default function Home() {
     }
   );
   const [emails, setEmails] = useState([]);
+  const [calendar, setCalendar] = useState([]);
+
+  async function fetchCalendar() {
+    const response = await fetch("http://localhost:8000/api/calendar")
+    const data = await response.json();
+
+    let calendarCollection = [];
+    for (let i = 0; i < data.length; i++) {
+      let i_startTime = data[i].start.includes("T")
+        ? new Date(data[i].start).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })
+        : "All day";
+        
+      let i_endTime = data[i].end.includes("T")
+        ? new Date(data[i].end).toLocaleTimeString("en-AU", { 
+            hour: "numeric",
+            minute: "2-digit"
+        })
+        : "All day";
+
+      let i_startDate = new Date(data[i].start).toLocaleDateString("en-AU", {
+        weekday: "short", 
+        day: "numeric", 
+        month: "short" 
+      })
+
+      let i_endDate = new Date(data[i].end).toLocaleDateString("en-AU", {
+        weekday: "short", 
+        day: "numeric", 
+        month: "short" 
+      })
+
+      let calendarEvent = {
+        id        : data[i].id,
+        title     : data[i].summary,
+        startTime : i_startTime,
+        endTime   : i_endTime,
+        startDate : i_startDate,
+        endDate   : i_endDate,
+        location  : data[i].location
+      };
+      calendarCollection.push(calendarEvent);
+    }
+    setCalendar(calendarCollection);
+  }
 
   async function fetchEmail() {
     const response = await fetch("http://localhost:8000/api/emails")
@@ -90,8 +138,8 @@ export default function Home() {
   useEffect(() => {
     fetchWeather();
     fetchEmail();
+    fetchCalendar();
     // fetchPTV();
-    // fetchCalendar();
 
   }, []);
 
@@ -99,7 +147,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-zinc-100 p-6 font-sans text-zinc-900">
-      <nav className="mb-6 flex gap-2 rounded-lg border border-zinc-300 bg-white p-2">
+      <nav className="mb-2 flex gap-2 rounded-lg border border-zinc-300 bg-white p-2">
         {tabs.map((tab) => (
           <span
             key={tab}
@@ -176,16 +224,23 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="rounded-lg border border-zinc-300 bg-white p-5">
+        <section className="overflow-y-auto h-70 rounded-lg border border-zinc-300 bg-white p-5">
           <h2 className="mb-3 text-lg font-semibold">Upcoming</h2>
           <ul className="flex flex-col gap-3">
-            {timetable.map((item) => (
-              <li key={item.id} className="flex gap-3">
-                <span className="w-16 shrink-0 text-sm font-medium text-zinc-500">{item.time}</span>
+            {calendar.map((item) => (
+              <li key={item.id} className="h-12 flex gap-3 items-center border-b border-zinc-100 pb-2 last:border-none">
+                <div className="flex flex-col items-end gap-1 text-left">
+                  <span className="w-36 shrink-0 text-sm font-medium text-zinc-500">
+                    {item.startTime} - {item.endTime}  </span>
+                  <span className="w-36 shrink-0 text-sm font-medium text-zinc-500"> 
+                      {item.startDate === currDateChecks ? "Today" : item.startDate === tomorrowDateChecks ? "Tomorrow" : item.startDate}
+                  </span>
+                </div>
                 <div>
                   <p className="text-sm font-semibold">{item.title}</p>
                   <p className="text-xs text-zinc-500">{item.location}</p>
                 </div>
+                
               </li>
             ))}
           </ul>

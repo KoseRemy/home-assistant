@@ -88,6 +88,7 @@ def get_calendar():
     results = []
     for event in events:
       results.append({
+        "id": event.get("id"),
         "summary": event.get("summary"),
         "start": event.get("start").get("dateTime", event.get("start").get("date")), #dateTime if exists, else gets date
         "end": event.get("end").get("dateTime", event.get("end").get("date")), #dateTime if exists, else gets date
