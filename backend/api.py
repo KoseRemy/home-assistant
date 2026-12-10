@@ -57,7 +57,7 @@ def get_travel(location : str):
         "toPlace"         : f"{TARGET_LAT},{TARGET_LONG}",
         "minTransferTime" : MIN_TRANSFER_TIME_IN_MINS,
         "maxTravelTime"   : MAX_TRAVEL_TIME_IN_MINS,
-        "numItineraries"  : 3
+        "numItineraries"  : 8
     }
     response = requests.get("https://api.transitous.org/api/v6/plan", params=params, headers=headers)
     return response.json()
