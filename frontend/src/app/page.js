@@ -1,14 +1,14 @@
 "use client";
 import { useState, useEffect } from "react";
-const currDate = new Date();
-const currDateChecks = currDate.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" })
-const tomorrow = new Date(currDate); tomorrow.setDate(tomorrow.getDate() + 1);
+const currDate           = new Date();
+const currDateChecks     = currDate.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" })
+const tomorrow           = new Date(currDate); tomorrow.setDate(tomorrow.getDate() + 1);
 const tomorrowDateChecks = tomorrow.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" });
 
 // DETERMINES LIST OF HOURS TO DISPLAY IN CURRENT DAY FORECAST IN 24HR TIME.
 const weatherHourIndex = [
   6,8,10,12,
-  13,14,15,16,17,18,19,20
+  13,14,15,16,17,18,19,20,21
 ];
 const USERNAME = "Remy";
 const tabs = ["Dashboard", "Weather", "PTV", "Calendar", "Settings"];
@@ -85,9 +85,8 @@ export default function Home() {
     weatherIconSelections : [],
     }
   );
-  const [emails, setEmails] = useState([]);
+  
   const [calendar, setCalendar] = useState([]);
-
   async function fetchCalendar() {
     const response = await fetch("http://localhost:8000/api/calendar")
     const data = await response.json();
@@ -131,6 +130,42 @@ export default function Home() {
     setCalendar(calendarCollection);
   }
 
+  const [travelOptions, setTravelOptions] = useState([]);
+  async function getTravelOptions(location) {
+    const response = await fetch(`http://localhost:8000/api/travelTo/${location}`)
+    const data = await response.json();
+
+    let travelCollection = [];
+    for (let i = 0 ; i < data.itineraries.length ; i++){
+      let travelOptionRaw = data.itineraries[i];
+      let travelOptions = {
+        id        : i,
+        startTime : travelOptionRaw.startTime,
+        endTime   : travelOptionRaw.endTime,
+        duration  : travelOptionRaw.duration,
+        legs      : [],
+      }
+
+      for (let j = 0 ; j < travelOptionRaw.legs.length ; j++){
+        let legRaw = travelOptionRaw.legs[j];
+        let legs = {
+          mode        : legRaw.mode,
+          displayName : legRaw.displayName,
+          headSign    : legRaw.headsign,
+          startTime   : legRaw.startTime,
+          endTime     : legRaw.endTime,
+          from        : legRaw.from.name,
+          trackFrom   : legRaw.from.track,
+          to          : legRaw.to.name,
+          }
+        travelOptions.legs.push(legs);
+      }
+      travelCollection.push(travelOptions);
+    }
+    setTravelOptions(travelCollection);
+  }
+
+  const [emails, setEmails] = useState([]);
   async function fetchEmail() {
     const response = await fetch("http://localhost:8000/api/emails")
     const data = await response.json();
