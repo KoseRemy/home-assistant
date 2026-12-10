@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef  } from "react";
 const currDate           = new Date();
 const currDateChecks     = currDate.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" })
 const tomorrow           = new Date(currDate); tomorrow.setDate(tomorrow.getDate() + 1);
@@ -59,10 +59,8 @@ const weatherCodes = {
 const outfit = "T-shirt and shorts. Bring sunscreen, UV is very high this afternoon.";
 
 const ptvOptions = [
-  { id: 1, place: "RMIT", departs: "8:12am", arrives: "9:05am" },
-  { id: 2, place: "Melbourne Central", departs: "8:32am", arrives: "9:20am" },
-  { id: 3, place: "Gym", departs: "5:40pm", arrives: "5:55pm" },
-  { id: 4, place: "Southern Cross", departs: "6:02pm", arrives: "6:50pm" },
+  { id: 1, place: "Melbourne Central",       code: "melbourne-central", img : "/img/melcen.avif"},
+  { id: 2, place: "Flinders Street Station", code: "flinders-street" , img : "/img/flinders.avif"},
 ];
 
 export default function Home() {
@@ -131,8 +129,8 @@ export default function Home() {
   }
 
   const [travelOptions, setTravelOptions] = useState([]);
-  async function getTravelOptions(location) {
-    const response = await fetch(`http://localhost:8000/api/travelTo/${location}`)
+  async function getResultTravelOptions(location_code) {
+    const response = await fetch(`http://localhost:8000/api/travelTo/${location_code}`)
     const data = await response.json();
 
     let travelCollection = [];
@@ -148,6 +146,7 @@ export default function Home() {
 
       for (let j = 0 ; j < travelOptionRaw.legs.length ; j++){
         let legRaw = travelOptionRaw.legs[j];
+        if (legRaw.mode ==="WALK" && j == travelOptionRaw.legs.length-1) continue; // Removes the last walking after arrival to station.
         let legs = {
           mode        : legRaw.mode,
           displayName : legRaw.displayName,
@@ -157,6 +156,7 @@ export default function Home() {
           from        : legRaw.from.name,
           trackFrom   : legRaw.from.track,
           to          : legRaw.to.name,
+          routeShortName : legRaw.routeShortName,
           }
         travelOptions.legs.push(legs);
       }
@@ -170,6 +170,16 @@ export default function Home() {
     const response = await fetch("http://localhost:8000/api/emails")
     const data = await response.json();
     setEmails(data);
+  }
+
+  // TRAVEL OPTIONS
+  const [travelStep, setTravelStep] = useState(1);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [selectedDestination, setSelectedDestination] = useState(null)
+  async function selectDestination(option){
+    setTravelStep(2);
+    setSelectedDestination(option);
+    getResultTravelOptions(option.code)
   }
 
   async function fetchWeather() {
@@ -210,6 +220,53 @@ export default function Home() {
     setTodayWeather(weatherCollection[currentWeatherDay]);
   }
 
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer); // stops the timer when the page closes
+  }, []);
+  
+  const LEAVE_EARLY_MINS = 4;
+  function getLeaveIn(startTime){
+    const leaveTime = new Date(startTime).getTime() - LEAVE_EARLY_MINS * 60000;
+    const msLeft = leaveTime - now;
+
+    if(msLeft <= 0) return "Now";
+    const mins = Math.floor(msLeft / 60000);
+    const secs = Math.floor((msLeft % 60000) / 1000);
+    let result = `${mins}:${String(secs).padStart(2, "0")}`;
+    return result
+  }
+
+  const ALARM_SECONDS = 30; // how long it rings
+  const alarmRef = useRef(null);
+  const [hasRung, setHasRung] = useState(false);
+
+  function stopAlarm() {
+    if (alarmRef.current) {
+      alarmRef.current.pause();
+      alarmRef.current.currentTime = 0;
+    }
+  }
+
+  useEffect(() => {
+    if (travelStep !== 3) stopAlarm();
+  }, [travelStep])
+
+  useEffect(() => {
+    if (travelStep !== 3 || !selectedOption || hasRung) return;
+
+    const leaveTime = new Date(selectedOption.startTime).getTime() - LEAVE_EARLY_MINS * 60000;
+    if (now >= leaveTime) {
+      alarmRef.current = new Audio("/sounds/alarm.mp3");
+      alarmRef.current.loop = true;
+      alarmRef.current.play();
+      setHasRung(true);
+      setTimeout(stopAlarm, ALARM_SECONDS * 1000); // stop after X seconds
+    }
+  }, [now]);
+
   useEffect(() => {
     setCurrentHour(new Date().getHours());
     fetchWeather();
@@ -219,7 +276,6 @@ export default function Home() {
 
   }, []);
 
-  
 
   return (
     <div className="min-h-screen bg-zinc-100 p-6 font-sans text-zinc-900">
@@ -289,7 +345,7 @@ export default function Home() {
         </section>
 
         {/* EMAILS */}
-        <section className="h-90 min-w-0 overflow-y-auto rounded-lg border border-zinc-300 bg-white p-5">
+        <section className="h-90 min-w-0 overflow-y-auto rounded-lg border border-zinc-300 bg-white p-5 ">
           <h2 className="mb-3 text-lg font-semibold">Inbox</h2>
           <ul className="flex flex-col gap-3">
             {emails.map((email, index) => (
@@ -303,45 +359,157 @@ export default function Home() {
         </section>
 
         {/* PTV */}
-        <section className="col-span-2 rounded-lg border border-zinc-300 bg-white p-5">
-          <h2 className="text-lg font-semibold">PTV</h2>
-          <p className="mb-4 text-sm text-zinc-600">Where to?</p>
-          <div className="grid grid-cols-4 gap-4">
-            {ptvOptions.map((option) => (
+        <section className="col-span-2 flex flex-col rounded-lg border border-zinc-300 bg-white p-5 h-90 relative">
+          {travelStep !== 1 && selectedDestination?.img && (
+            <img
+              src={selectedDestination.img}
+              alt=""
+              className="pointer-events-none absolute inset-0 h-full w-full rounded-lg object-cover opacity-30"
+              style={{
+                maskImage: "linear-gradient(to right, transparent 30%, black)",
+                WebkitMaskImage: "linear-gradient(to right, transparent 40%, black)",
+              }}
+            />
+          )}
+
+          
+          <h2 className="text-2xl font-semibold">PTV</h2>
+          {travelStep === 1 && (
+          <>
+            <p className="mb-4 text-sm text-zinc-600">Where to?</p>
+            <div className="grid grid-cols-4 gap-4">
+              {ptvOptions.map((option) => (
               <button
                 key={option.id}
-                className="h-30 flex flex-col items-start rounded-md border border-zinc-300 p-4 text-left hover:bg-zinc-50"
+                onClick={() => selectDestination(option)}
+                className="relative overflow-hidden h-30 flex flex-col items-start rounded-md border border-zinc-300 p-4 text-left hover:bg-zinc-50 cursor-pointer"
               >
-                <span className="font-semibold">{option.place}</span>
-                <span className="text-sm text-zinc-600">Leave {option.departs}</span>
-                <span className="text-sm text-zinc-600">Arrive {option.arrives}</span>
+              {option.img && (
+                <img src={option.img} alt=""
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30"
+                  style={{
+                    maskImage: "linear-gradient(to right, transparent 50%, black)",
+                    WebkitMaskImage: "linear-gradient(to right, transparent 50%, black)",
+                  }}
+                />
+              )}
+                <span className="relative font-semibold">{option.place}</span>
+                <span className="relative text-sm text-zinc-600">Leave {option.code}</span>
+                <span className="relative text-sm text-zinc-600">Arrive {option.arrives}</span>
               </button>
-            ))}
-          </div>
-          <a href="https://transitous.org/sources/" target="_blank" className="text-xs text-zinc-500">Trip data: Transitous · © OpenStreetMap contributors</a>
+              ))}
+            </div>
+          </>
+          )}
+
+          {travelStep === 2 && (
+          <>
+            <div className="flex flex-row"> 
+              <p className="mb-4 text-sm text-zinc-600">Select Travel Options</p>
+              <button onClick={() => setTravelStep(1)}className="bg-white z-10 w-35 mb-5 h-10 ml-auto text-lg rounded-md border border-zinc-300 px-3 py-1 hover:bg-zinc-50">Back</button>
+            </div>
+            <div className="grid grid-cols-4 gap-4">
+              {travelOptions.map((option) => (
+                <button
+                  key={option.id}
+                  onClick={() => { setTravelStep(3); setSelectedOption(option); setHasRung(false); }}
+                  className="flex flex-col items-start rounded-md border border-zinc-300 bg-white p-4 text-left hover:bg-zinc-50 z-10"
+                >
+                  <span className="font-semibold">
+                    {new Date(option.startTime).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}
+                    {" → "}
+                    {new Date(option.endTime).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}
+                  </span>
+                  <span className="text-sm text-zinc-600">{Math.round(option.duration / 60)} mins</span>
+                  <span className="text-sm text-zinc-600">
+                    {option.legs.map((leg, index) => (
+                      <span key={index}>
+                        {index > 0 && " > "}
+                        {leg.mode === "WALK" && <><img src="img/walk.png" alt="Walk" className="inline h-4 w-4" /></>}
+                        {leg.mode === "BUS" && <><img src="/img/bus.png" alt="Bus" className="inline h-4 w-4" /> <span className="font-semibold">{leg.routeShortName}</span> </>}
+                        {leg.mode === "SUBWAY" && <><img src="img/train.png" alt="Walk" className="inline h-4 w-4" /> <span className="font-semibold">{leg.headSign.split(" via ")[0]}</span></>}
+                      </span>
+                    ))}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
+          )}
+
+          {travelStep === 3 && selectedOption && (
+          <>
+            <div className="mb-2 flex items-center gap-4">
+              <p className="font-semibold ml-5 text-xl">
+                {new Date(selectedOption.startTime).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}
+                {" → "}
+                {new Date(selectedOption.endTime).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}
+                {" ( "}
+                {Math.round(selectedOption.duration / 60)} mins
+                {" ) "}
+              </p>
+              <button onClick={() => setTravelStep(2)}className="bg-white z-10 w-35 mb-5 h-10 ml-auto text-lg rounded-md border border-zinc-300 px-3 py-1 hover:bg-zinc-50">Back</button>
+            </div>
+
+            <div className="flex">
+              <ul className="flex flex-col gap-2 py-1 px-6 h-60 overflow-y-auto w-[50%]">
+                {selectedOption.legs.map((leg, index) => (
+                  <li key={index} className="flex gap-4 border-b border-zinc-100 pb-3 last:border-none">
+                    <span className="w-20 shrink-0 text-sm font-medium text-zinc-500">
+                      {new Date(leg.startTime).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}
+                    </span>
+
+                    <div className="flex flex-col">
+                      <p className="text-sm font-semibold">
+                        {leg.mode === "WALK"   && <><img src="/img/walk.png"  alt="Walk"  className="inline h-4 w-4" /> Walk {Math.round((new Date(leg.endTime) - new Date(leg.startTime)) / 60000)} mins</>}
+                        {leg.mode === "BUS"    && <><img src="/img/bus.png"   alt="Bus"   className="inline h-4 w-4" /> <span className="font-bold text-lg">{leg.routeShortName}</span></>}
+                        {leg.mode === "SUBWAY" && <><img src="/img/train.png" alt="Train" className="inline h-4 w-4" /> To {leg.headSign.split(" via ")[0]}</>}
+                      </p>
+                      <p className="text-xs text-zinc-500">
+                        Arrive {new Date(leg.endTime).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              {/* TIMER */}
+              <div className="relative z-10 ml-auto mr-36 flex h-40 w-84 flex-col items-center justify-center rounded-lg border border-zinc-300 bg-white py-4 px-20">
+                <p className="text-sm font-semibold uppercase text-zinc-500">Leave in</p>
+                <p className="text-6xl font-bold">{getLeaveIn(selectedOption.startTime)}</p>
+                <p className="pt-2">( Leave early time {LEAVE_EARLY_MINS}m )</p>
+              </div>
+            </div>
+          </>
+          )}
+
+
+
+          <a href="https://transitous.org/sources/" target="_blank" className="mt-auto text-xs text-zinc-500">Trip data: Transitous · © OpenStreetMap contributors</a>
         </section>
 
         {/* CALENDAR */}
         <section className="h-90 overflow-y-auto rounded-lg border border-zinc-300 bg-white p-5">
           <h2 className="mb-3 text-lg font-semibold">Upcoming</h2>
-          <ul className="flex flex-col gap-3">
-            {calendar.map((item) => (
-              <li key={item.id} className="h-12 flex gap-3 items-center border-b border-zinc-100 pb-2 last:border-none">
-                <div className="flex flex-col items-end gap-1 text-left">
-                  <span className="w-36 shrink-0 text-sm font-medium text-zinc-500">
-                    {item.startTime} - {item.endTime}  </span>
-                  <span className="w-36 shrink-0 text-sm font-medium text-zinc-500"> 
-                      {item.startDate === currDateChecks ? "Today" : item.startDate === tomorrowDateChecks ? "Tomorrow" : item.startDate}
-                  </span>
-                </div>
-                <div>
-                  <p className="text-sm font-semibold">{item.title}</p>
-                  <p className="text-xs text-zinc-500">{item.location}</p>
-                </div>
-                
-              </li>
-            ))}
-          </ul>
+          <div className="flex">
+            <ul className="flex flex-col gap-3">
+              {calendar.map((item) => (
+                <li key={item.id} className="h-12 flex gap-3 items-center border-b border-zinc-100 pb-2 last:border-none">
+                  <div className="flex flex-col items-end gap-1 text-left">
+                    <span className="w-36 shrink-0 text-sm font-medium text-zinc-500">
+                      {item.startTime} - {item.endTime}  </span>
+                    <span className="w-36 shrink-0 text-sm font-medium text-zinc-500"> 
+                        {item.startDate === currDateChecks ? "Today" : item.startDate === tomorrowDateChecks ? "Tomorrow" : item.startDate}
+                    </span>
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold">{item.title}</p>
+                    <p className="text-xs text-zinc-500">{item.location}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       </main>
     </div>
