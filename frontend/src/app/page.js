@@ -11,7 +11,7 @@ const weatherHourIndex = [
   13,14,15,16,17,18,19,20,21
 ];
 const USERNAME = "Remy";
-const tabs = ["Dashboard", "Weather", "PTV", "Calendar", "Settings"];
+const tabs = ["Dashboard", "Weather", "Calendar"];
 
 const today = {
   name: USERNAME,
@@ -279,7 +279,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-zinc-100 p-6 font-sans text-zinc-900">
-      <nav className="mb-2 flex gap-2 rounded-lg border border-zinc-300 bg-white p-2">
+      <nav className="mb-4 flex gap-5 rounded-lg border border-zinc-300 bg-white p-1">
         {tabs.map((tab) => (
           <span
             key={tab}
