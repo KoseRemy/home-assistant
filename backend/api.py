@@ -134,8 +134,8 @@ def get_emails():
   creds = get_google_creds()
   try:
     service = build("gmail", "v1", credentials=creds)
-    MAX_RESULTS = 5
-    results = service.users().messages().list(userId="me", labelIds=["INBOX"], maxResults=MAX_RESULTS).execute() # API Call
+    EMAIL_MAX_RESULTS = 5
+    results = service.users().messages().list(userId="me", labelIds=["INBOX"], maxResults=EMAIL_MAX_RESULTS).execute() # API Call
     email = results.get("messages", [])
 
     emails = []
