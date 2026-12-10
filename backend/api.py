@@ -11,12 +11,16 @@ import requests
 import importlib
 import datetime
 
+# LOCATION HANDLING ---------------------------
 import os
 from dotenv import load_dotenv
 load_dotenv()
-LATITUDE = float(os.getenv("LATITUDE"))
-LONGITUDE = float(os.getenv("LONGITUDE"))
+HOME_LATITUDE = float(os.getenv("LATITUDE"))
+HOME_LONGITUDE = float(os.getenv("LONGITUDE"))
 
+
+
+# ---------------------------------------------
 
 SCOPES = [
     "https://www.googleapis.com/auth/calendar.events.readonly",
@@ -34,11 +38,35 @@ app.add_middleware(
 # venv\Scripts\activate
 # uvicorn api:app --reload --port 8000    >     Server to run FastAPI
 
+
+# Hard Set PTV Locations
+
+#https://api.transitous.org/api/v6/plan?fromPlace=-37.101,144.102312312&toPlace=-37.8100,144.9628&numItineraries=3
+@app.get("/api/travelTo/{location}") #http://127.0.0.1:8000/api/travelTo/melbourne-central
+def get_travel(location : str):
+    TRIP_LOCATIONS = {
+        "melbourne-central" : { "LATITUDE" : -37.8100, "LONGITUDE" : 144.9628},
+        "flinders-street"   : { "LATITUDE" : -37.8183, "LONGITUDE" : 144.9671}}
+    TARGET_LAT  = TRIP_LOCATIONS[location]["LATITUDE" ]
+    TARGET_LONG = TRIP_LOCATIONS[location]["LONGITUDE"] 
+    MAX_TRAVEL_TIME_IN_MINS = 120
+    MIN_TRANSFER_TIME_IN_MINS = 5
+    headers = {"User-Agent" : "HomeDashboard/0.1 (r.m.kasym@gmail.com)",}
+    params = {
+        "fromPlace"       : f"{HOME_LATITUDE},{HOME_LONGITUDE}",
+        "toPlace"         : f"{TARGET_LAT},{TARGET_LONG}",
+        "minTransferTime" : MIN_TRANSFER_TIME_IN_MINS,
+        "maxTravelTime"   : MAX_TRAVEL_TIME_IN_MINS,
+        "numItineraries"  : 5
+    }
+    response = requests.get("https://api.transitous.org/api/v6/plan", params=params, headers=headers)
+    return response.json()
+
 @app.get("/api/weather") # http://127.0.0.1:8000/api/weather
 def get_weather():
     params = {
-        "latitude": LATITUDE,
-        "longitude": LONGITUDE,
+        "latitude": HOME_LATITUDE,
+        "longitude": HOME_LONGITUDE,
         "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,weather_code,sunrise,sunset",
         "hourly": "temperature_2m,precipitation_probability,uv_index,weather_code",
         "timezone": "auto",

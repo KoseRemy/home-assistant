@@ -283,6 +283,7 @@ export default function Home() {
               </button>
             ))}
           </div>
+          <a href="https://transitous.org/sources/" target="_blank" className="text-xs text-zinc-500">Trip data: Transitous · © OpenStreetMap contributors</a>
         </section>
 
         {/* CALENDAR */}
