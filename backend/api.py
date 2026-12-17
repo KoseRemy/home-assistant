@@ -46,7 +46,9 @@ app.add_middleware(
 def get_travel(location : str):
     TRIP_LOCATIONS = {
         "melbourne-central" : { "LATITUDE" : -37.8100, "LONGITUDE" : 144.9628},
-        "flinders-street"   : { "LATITUDE" : -37.8183, "LONGITUDE" : 144.9671}}
+        "south-yarra"       : { "LATITUDE" : -37.8384, "LONGITUDE" : 144.9925},
+        "flinders-street"   : { "LATITUDE" : -37.8183, "LONGITUDE" : 144.9671},
+        }
     TARGET_LAT  = TRIP_LOCATIONS[location]["LATITUDE" ]
     TARGET_LONG = TRIP_LOCATIONS[location]["LONGITUDE"] 
     MAX_TRAVEL_TIME_IN_MINS = 120
