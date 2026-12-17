@@ -153,9 +153,20 @@ def get_emails():
             details[header["name"]] = header["value"]
 
         emails.append(details)
-
     return emails
-
   except HttpError as error:
     return {"error": str(error)}
 
+NASA_API_KEY = os.getenv("NASA_KEY")
+
+import random  # put this with your other imports at the top
+
+@app.get("/api/background") # http://127.0.0.1:8000/api/background
+def get_background():
+    images = []
+
+    for i in range(10):
+        seed = random.randint(1, 100000)
+        images.append(f"https://picsum.photos/seed/{seed}/1920/1080")
+
+    return images

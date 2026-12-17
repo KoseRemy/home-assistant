@@ -267,20 +267,45 @@ export default function Home() {
     }
   }, [now]);
 
+  // BACKGROUND
+  const BG_CHANGE_SECONDS = 300; // how often it changes
+  const [backgrounds, setBackgrounds] = useState([]);
+  const [bgIndex, setBgIndex] = useState(0);
+
+  // Get 10 random NASA images from the backend
+  async function fetchBackgrounds() {
+    const response = await fetch("http://localhost:8000/api/background");
+    const images = await response.json();
+    setBackgrounds(images);
+  }
+
+  // Move to the next image every X seconds
+  useEffect(() => {
+    if (backgrounds.length === 0) return;
+
+    const timer = setInterval(() => {
+      setBgIndex((prev) => {
+        const next = prev + 1;
+        if (next >= backgrounds.length) return 0; // back to the first image
+        return next;
+      });
+    }, BG_CHANGE_SECONDS * 1000);
+    return () => clearInterval(timer);
+  }, [backgrounds]);
+
   useEffect(() => {
     setCurrentHour(new Date().getHours());
     fetchWeather();
     fetchEmail();
     fetchCalendar();
-    // fetchPTV();
-
+    fetchBackgrounds();
   }, []);
 
 
   return (
     <div 
-      className="min-h-screen bg-zinc-100 p-6 font-sans text-zinc-900"
-      style={{ backgroundImage: "url('/img/bg/trunk-sea.jpg')" }}  
+      className="min-h-screen bg-zinc-100 bg-cover bg-center bg-fixed p-6 font-sans text-zinc-900"
+      style={{ backgroundImage: backgrounds.length > 0 ? `url('${backgrounds[bgIndex]}')` : "none" }}
     >
       <nav className="mb-4 flex gap-5 rounded-lg border border-zinc-300 bg-white p-1">
         {tabs.map((tab) => (
@@ -293,7 +318,7 @@ export default function Home() {
         ))}
       </nav>
 
-      <header className="mb-6 flex items-baseline gap-6">
+     <header className="mb-6 flex w-fit items-baseline gap-6 rounded-lg bg-white/70 px-5 py-0">
         <h1 className="text-3xl font-semibold">Hello {today.name}</h1>
         <p className="text-zinc-600">
           {today.date} · {today.rmitWeek}
