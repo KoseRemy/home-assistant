@@ -278,7 +278,10 @@ export default function Home() {
 
 
   return (
-    <div className="min-h-screen bg-zinc-100 p-6 font-sans text-zinc-900">
+    <div 
+      className="min-h-screen bg-zinc-100 p-6 font-sans text-zinc-900"
+      style={{ backgroundImage: "url('/img/bg/trunk-sea.jpg')" }}  
+    >
       <nav className="mb-4 flex gap-5 rounded-lg border border-zinc-300 bg-white p-1">
         {tabs.map((tab) => (
           <span
@@ -359,7 +362,7 @@ export default function Home() {
         </section>
 
         {/* PTV */}
-        <section className="col-span-2 flex flex-col rounded-lg border border-zinc-300 bg-white p-5 h-90 relative">
+        <section className="col-span-2 flex flex-col rounded-lg border border-zinc-300 bg-white px-5 pt-5 pb-2 h-89 relative">
           {travelStep !== 1 && selectedDestination?.img && (
             <img
               src={selectedDestination.img}
@@ -404,18 +407,19 @@ export default function Home() {
 
           {travelStep === 2 && (
           <>
-            <div className="flex flex-row"> 
-              <p className="mb-4 text-sm text-zinc-600">Select Travel Options</p>
-              <button onClick={() => setTravelStep(1)}className="bg-white z-10 w-35 mb-5 h-10 ml-auto text-lg rounded-md border border-zinc-300 px-3 py-1 hover:bg-zinc-50">Back</button>
-            </div>
-            <div className="grid grid-cols-4 gap-4">
+          <div className="mb-2 flex items-center">
+            <p className="text-sm text-zinc-600">Select Travel Options</p>
+            <button onClick={() => setTravelStep(1)} className="relative z-10 ml-auto h-8 rounded-md border border-zinc-300 bg-white px-4 text-sm hover:bg-zinc-50">Back</button>
+          </div>
+
+            <div className="relative z-10 grid min-h-0 flex-1 grid-cols-4 gap-3 overflow-y-auto">
               {travelOptions.map((option) => (
                 <button
                   key={option.id}
                   onClick={() => { setTravelStep(3); setSelectedOption(option); setHasRung(false); }}
-                  className="flex flex-col items-start rounded-md border border-zinc-300 bg-white p-4 text-left hover:bg-zinc-50 z-10"
+                  className="flex flex-col items-start rounded-md border border-zinc-300 bg-white p-3 text-left hover:bg-zinc-50"
                 >
-                  <span className="font-semibold">
+                  <span className="text-base font-semibold">
                     {new Date(option.startTime).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}
                     {" → "}
                     {new Date(option.endTime).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}
@@ -489,7 +493,7 @@ export default function Home() {
         </section>
 
         {/* CALENDAR */}
-        <section className="h-90 overflow-y-auto rounded-lg border border-zinc-300 bg-white p-5">
+        <section className="h-89 overflow-y-auto rounded-lg border border-zinc-300 bg-white p-5">
           <h2 className="mb-3 text-lg font-semibold">Upcoming</h2>
           <div className="flex">
             <ul className="flex flex-col gap-3">
