@@ -1,6 +1,8 @@
-faster-whisper
-sounddevice
-mss
-Pillow
-numpy
-rapidocr_onnxruntime
+fastapi
+uvicorn
+requests
+python-dotenv
+google-api-python-client
+google-auth
+google-auth-oauthlib
+EOF
