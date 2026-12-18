@@ -1,0 +1,6 @@
+faster-whisper
+sounddevice
+mss
+Pillow
+numpy
+rapidocr_onnxruntime
