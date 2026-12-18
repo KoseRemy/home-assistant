@@ -27,10 +27,11 @@ SCOPES = [
     "https://www.googleapis.com/auth/gmail.messages.readonly",
 ]
 
-app = FastAPI() 
+ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS").split(",")
+app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_methods=["GET"],
 )
 # RUN BELOW TO RUN BACKEND IN ISOLATE
