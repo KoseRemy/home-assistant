@@ -324,74 +324,73 @@ export default function Home() {
 
   return (
     <div
-      className="min-h-screen bg-[#0b0908] bg-cover bg-center bg-fixed font-sans text-zinc-100"
+      className="h-screen bg-[#0b0908] bg-cover bg-center bg-fixed font-sans text-zinc-100"
       style={{ backgroundImage: backgrounds.length > 0 ? `url('${backgrounds[bgIndex]}')` : "none" }}
     >
-      {/* DARK LAYER over the background image so the cards stay readable */}
-      <div className="min-h-screen p-6" style={{ backgroundColor: `rgba(0, 0, 0, ${BG_DARKNESS})` }}>
-
-      {/* TABS */}
-      <nav className="mb-6 flex w-fit items-center gap-1 rounded-full border border-white/10 bg-[#141110]/90 p-1 backdrop-blur">
-        {tabs.map((tab, index) => (
-          <span
-            key={tab}
-            className={
-              index === 0
-                ? "rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium text-zinc-100"
-                : "rounded-full px-4 py-1.5 text-sm font-medium text-zinc-400 hover:text-zinc-100"
-            }
-          >
-            {tab}
-          </span>
-        ))}
-      </nav>
+      <div className="flex h-screen flex-col gap-4 overflow-hidden p-4" style={{ backgroundColor: `rgba(0, 0, 0, ${BG_DARKNESS})` }}>
 
       {/* HEADER */}
-      <header className="mb-6 flex items-center gap-4">
-        <h1 className="text-3xl font-semibold tracking-tight">Hello {today.name}</h1>
-        <p className="text-zinc-100 ">{today.date}</p>
+      <div className="flex shrink-0 items-center gap-4">
+        <h1 className="text-2xl font-semibold tracking-tight">Hello {today.name}</h1>
+        <p className="text-sm text-zinc-100">{today.date}</p>
         <span className="rounded-full bg-orange-500/15 px-3 py-1 text-sm font-medium text-orange-400">
           {today.rmitWeek}
         </span>
-      </header>
 
-      {/* WEATHER */}
-      <main className="grid grid-cols-3 gap-6">
-        <section className={`${card} col-span-2 flex flex-col gap-5 p-5`}>
-          <div className="flex gap-6">
-            <div className="flex flex-1 flex-row gap-15">
+        <nav className="ml-auto flex items-center gap-1 rounded-full border border-white/10 bg-[#141110]/90 p-1 backdrop-blur">
+          {tabs.map((tab, index) => (
+            <span
+              key={tab}
+              className={
+                index === 0
+                  ? "rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium text-zinc-100"
+                  : "rounded-full px-4 py-1.5 text-sm font-medium text-zinc-400 hover:text-zinc-100"
+              }
+            >
+              {tab}
+            </span>
+          ))}
+        </nav>
+      </div>
+
+      <main className="grid min-h-0 flex-1 grid-cols-3 grid-rows-2 gap-4">
+
+        {/* WEATHER */}
+        <section className={`${card} col-span-2 flex min-h-0 flex-col gap-3 p-4`}>
+          <div className="flex gap-4">
+            <div className="flex flex-1 flex-row justify-around gap-4">
 
               {/* WEATHER RIGHT NOW */}
-              <div className="ml-6 flex flex-col items-center">
-                <p className="pb-2 text-xs font-medium uppercase tracking-wider text-zinc-500">Now</p>
-                <span className="text-6xl">{weatherCodes[currentWeather.weather_code]?.icon}</span>
-                <p className="mt-1 text-base text-zinc-300">{weatherCodes[currentWeather.weather_code]?.label}</p>
-                <p className="text-3xl font-semibold">{currentWeather.temperature_2m}°</p>
+              <div className="flex flex-col items-center">
+                <p className="pb-1 text-xs font-medium uppercase tracking-wider text-zinc-500">Now</p>
+                <span className="text-5xl">{weatherCodes[currentWeather.weather_code]?.icon}</span>
+                <p className="mt-1 text-sm text-zinc-300">{weatherCodes[currentWeather.weather_code]?.label}</p>
+                <p className="text-2xl font-semibold">{currentWeather.temperature_2m}°</p>
               </div>
 
               {/* WEATHER SUMMARY OF THE DAY */}
               <div className="flex flex-col items-center">
-                <p className="pb-2 text-xs font-medium uppercase tracking-wider text-zinc-500">Day summary</p>
-                <span className="text-6xl">{weatherCodes[todayWeather.weatherIcon]?.icon}</span>
-                <p className="mt-1 text-base text-zinc-300">{weatherCodes[todayWeather.weatherIcon]?.label}</p>
-                <p className="text-3xl font-semibold">
+                <p className="pb-1 text-xs font-medium uppercase tracking-wider text-zinc-500">Day summary</p>
+                <span className="text-5xl">{weatherCodes[todayWeather.weatherIcon]?.icon}</span>
+                <p className="mt-1 text-sm text-zinc-300">{weatherCodes[todayWeather.weatherIcon]?.label}</p>
+                <p className="text-2xl font-semibold">
                   {todayWeather.tempHigh}° <span className="text-zinc-500">/ {todayWeather.tempLow}°</span>
                 </p>
-                <p className="text-sm text-zinc-500">Rain {todayWeather.rainChance}% · UV {todayWeather.uvIndex}</p>
+                <p className="text-xs text-zinc-500">Rain {todayWeather.rainChance}% · UV {todayWeather.uvIndex}</p>
               </div>
 
               {/* SUN */}
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1">
                 <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">Sun</p>
                 <div>
                   <p className="text-xs text-zinc-500">Sunrise</p>
-                  <p className="text-lg font-semibold">🌅 {formatTime(todayWeather.sunriseTime)}</p>
+                  <p className="text-base font-semibold">🌅 {formatTime(todayWeather.sunriseTime)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-zinc-500">Sunset</p>
-                  <p className="text-lg font-semibold text-orange-400">🌇 {formatTime(todayWeather.sunsetTime)}</p>
+                  <p className="text-base font-semibold text-orange-400">🌇 {formatTime(todayWeather.sunsetTime)}</p>
                 </div>
-                <p className="text-sm text-zinc-500">
+                <p className="text-xs text-zinc-500">
                   {getDaylight(todayWeather.sunriseTime, todayWeather.sunsetTime)} of daylight
                 </p>
               </div>
@@ -399,24 +398,24 @@ export default function Home() {
             </div>
 
             {/* OUTFIT */}
-            <div className="w-1/3 rounded-xl border border-white/10 bg-white/5 p-4">
+            <div className="w-1/4 rounded-xl border border-white/10 bg-white/5 p-3">
               <p className="flex items-center gap-2 text-sm font-medium">
-                <span className="h-2 w-2 rounded-full bg-orange-500"></span>
-                Aito outfit recommendation
+                <span className="h-2 w-2 shrink-0 rounded-full bg-orange-500"></span>
+                Aito outfit
               </p>
               <p className="mt-2 text-sm text-zinc-400">{outfit}</p>
             </div>
           </div>
 
           {/* HOURLY STRIP (current hour highlighted in orange) */}
-          <div className="mt-auto flex justify-between rounded-xl border border-white/5 bg-white/[0.03] px-5 py-4">
+          <div className="mt-auto flex justify-between rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2">
             {todayWeather.weatherSelections.map((temp, hour) => (
               <div
                 key={hour}
                 className={
                   weatherHourIndex[hour] === currentHour
-                    ? "flex flex-col items-center rounded-lg bg-orange-500/15 px-2 py-1 text-sm text-orange-400"
-                    : "flex flex-col items-center px-2 py-1 text-sm"
+                    ? "flex flex-col items-center rounded-lg bg-orange-500/15 px-1.5 py-1 text-xs text-orange-400"
+                    : "flex flex-col items-center px-1.5 py-1 text-xs"
                 }
               >
                 <span className="text-zinc-500">
@@ -425,22 +424,22 @@ export default function Home() {
                   <p>{weatherHourIndex[hour]-12}PM </p>
                   }
                 </span>
-                <span className="mt-3 text-2xl">{weatherCodes[todayWeather.weatherIconSelections[hour]]?.icon}</span>
-                <span className="text-lg font-medium">{temp}°</span>
+                <span className="mt-1 text-xl">{weatherCodes[todayWeather.weatherIconSelections[hour]]?.icon}</span>
+                <span className="text-base font-medium">{temp}°</span>
               </div>
             ))}
           </div>
         </section>
 
         {/* EMAILS */}
-        <section className={`${card} h-90 min-w-0 overflow-y-auto p-5`}>
-          <div className="mb-3 flex items-baseline justify-between">
+        <section className={`${card} min-h-0 min-w-0 overflow-y-auto p-4`}>
+          <div className="mb-2 flex items-baseline justify-between">
             <h2 className="text-lg font-semibold">Inbox</h2>
             <span className="text-sm text-zinc-500">{emails.length} latest</span>
           </div>
           <ul className="flex flex-col gap-1">
             {emails.map((email, index) => (
-              <li key={index} className="rounded-lg px-3 py-2 hover:bg-white/5">
+              <li key={index} className="rounded-lg px-2 py-1.5 hover:bg-white/5">
                 <p className="truncate text-sm font-medium text-zinc-100">{email.From}</p>
                 <p className="truncate text-sm text-zinc-300">{email.Subject}</p>
                 <p className="truncate text-xs text-zinc-500">{email.snippet}</p>
@@ -450,7 +449,7 @@ export default function Home() {
         </section>
 
         {/* PTV */}
-        <section className={`${card} relative col-span-2 flex h-89 flex-col px-5 pt-5 pb-2`}>
+        <section className={`${card} relative col-span-2 flex min-h-0 flex-col px-4 pt-4 pb-2`}>
           {travelStep !== 1 && selectedDestination?.img && (
             <img
               src={selectedDestination.img}
@@ -467,13 +466,13 @@ export default function Home() {
 
           {travelStep === 1 && (
           <>
-            <p className="relative mb-4 text-sm text-zinc-500">Where to?</p>
-            <div className="grid grid-cols-4 gap-4">
+            <p className="relative mb-3 text-sm text-zinc-500">Where to?</p>
+            <div className="grid grid-cols-4 gap-3">
               {ptvOptions.map((option) => (
               <button
                 key={option.id}
                 onClick={() => selectDestination(option)}
-                className="relative flex h-30 cursor-pointer flex-col items-start overflow-hidden rounded-xl border border-white/10 bg-white/5 p-4 text-left hover:border-orange-500/50 hover:bg-white/10"
+                className="relative flex h-24 cursor-pointer flex-col items-start overflow-hidden rounded-xl border border-white/10 bg-white/5 p-3 text-left hover:border-orange-500/50 hover:bg-white/10"
               >
               {option.img && (
                 <img src={option.img} alt=""
@@ -500,20 +499,20 @@ export default function Home() {
               <button onClick={() => setTravelStep(1)} className="relative z-10 ml-auto h-8 cursor-pointer rounded-full border border-white/10 bg-white/5 px-4 text-sm text-zinc-200 hover:bg-white/10">Back</button>
             </div>
 
-            <div className="relative z-10 grid min-h-0 flex-1 grid-cols-4 gap-3 overflow-y-auto">
+            <div className="relative z-10 grid min-h-0 flex-1 grid-cols-4 gap-2 overflow-y-auto">
               {travelOptions.map((option) => (
                 <button
                   key={option.id}
                   onClick={() => { setTravelStep(3); setSelectedOption(option); setHasRung(false); }}
-                  className="flex cursor-pointer flex-col items-start rounded-xl border border-white/10 bg-[#1a1614] p-3 text-left hover:border-orange-500/50"
+                  className="flex cursor-pointer flex-col items-start rounded-xl border border-white/10 bg-[#1a1614] p-2.5 text-left hover:border-orange-500/50"
                 >
-                  <span className="text-base font-semibold">
+                  <span className="text-sm font-semibold">
                     {new Date(option.startTime).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}
                     {" → "}
                     {new Date(option.endTime).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}
                   </span>
-                  <span className="text-sm text-orange-400">{Math.round(option.duration / 60)} mins</span>
-                  <span className="text-sm text-zinc-400">
+                  <span className="text-xs text-orange-400">{Math.round(option.duration / 60)} mins</span>
+                  <span className="text-xs text-zinc-400">
                     {option.legs.map((leg, index) => (
                       <span key={index}>
                         {index > 0 && " > "}
@@ -532,22 +531,22 @@ export default function Home() {
           {travelStep === 3 && selectedOption && (
           <>
             <div className="relative mb-2 flex items-center gap-4">
-              <p className="text-xl font-semibold">
+              <p className="text-lg font-semibold">
                 {new Date(selectedOption.startTime).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}
                 {" → "}
                 {new Date(selectedOption.endTime).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}
-                <span className="ml-2 text-base font-normal text-zinc-500">
+                <span className="ml-2 text-sm font-normal text-zinc-500">
                   {Math.round(selectedOption.duration / 60)} mins
                 </span>
               </p>
               <button onClick={() => setTravelStep(2)} className="relative z-10 ml-auto h-8 cursor-pointer rounded-full border border-white/10 bg-white/5 px-4 text-sm text-zinc-200 hover:bg-white/10">Back</button>
             </div>
 
-            <div className="relative flex">
-              <ul className="flex h-60 w-[50%] flex-col gap-2 overflow-y-auto py-1 pr-6">
+            <div className="relative flex min-h-0 flex-1 gap-4">
+              <ul className="flex min-h-0 w-1/2 flex-col gap-2 overflow-y-auto py-1 pr-4">
                 {selectedOption.legs.map((leg, index) => (
-                  <li key={index} className="flex gap-4 border-b border-white/5 pb-3 last:border-none">
-                    <span className="w-20 shrink-0 text-sm text-zinc-500">
+                  <li key={index} className="flex gap-4 border-b border-white/5 pb-2 last:border-none">
+                    <span className="w-16 shrink-0 text-sm text-zinc-500">
                       {new Date(leg.startTime).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}
                     </span>
 
@@ -566,29 +565,29 @@ export default function Home() {
               </ul>
 
               {/* TIMER */}
-              <div className="relative z-10 mr-36 ml-auto flex h-40 w-84 flex-col justify-center rounded-2xl border border-white/10 bg-[#1a1614]/95 px-8 py-4">
+              <div className="relative z-10 mx-auto flex h-36 w-2/5 flex-col justify-center self-center rounded-2xl border border-white/10 bg-[#1a1614]/95 px-6 py-3">
                 <div className="flex items-center justify-between">
                   <p className="text-sm text-zinc-400">Leave in</p>
                   <span className="rounded-full bg-orange-500/15 px-3 py-0.5 text-sm text-orange-400">
                     {LEAVE_EARLY_MINS}m early
                   </span>
                 </div>
-                <p className="mt-2 text-6xl font-semibold tabular-nums">{getLeaveIn(selectedOption.startTime)}</p>
+                <p className="mt-2 text-5xl font-semibold tabular-nums">{getLeaveIn(selectedOption.startTime)}</p>
               </div>
             </div>
           </>
           )}
 
-          <a href="https://transitous.org/sources/" target="_blank" className="relative mt-auto text-xs text-zinc-600 hover:text-zinc-400">Trip data: Transitous · © OpenStreetMap contributors</a>
+          <a href="https://transitous.org/sources/" target="_blank" className="relative mt-auto pt-1 text-xs text-zinc-600 hover:text-zinc-400">Trip data: Transitous · © OpenStreetMap contributors</a>
         </section>
 
         {/* CALENDAR */}
-        <section className={`${card} h-89 overflow-y-auto p-5`}>
-          <h2 className="mb-3 text-lg font-semibold">Upcoming</h2>
+        <section className={`${card} min-h-0 overflow-y-auto p-4`}>
+          <h2 className="mb-2 text-lg font-semibold">Upcoming</h2>
           <ul className="flex flex-col">
             {calendar.map((item) => (
-              <li key={item.id} className="flex items-center gap-4 border-b border-white/5 py-3 last:border-none">
-                <div className="flex w-32 shrink-0 flex-col">
+              <li key={item.id} className="flex items-center gap-3 border-b border-white/5 py-2 last:border-none">
+                <div className="flex w-28 shrink-0 flex-col">
                   <span
                     className={
                       item.startDate === currDateChecks
