@@ -5,6 +5,8 @@ const currDateChecks     = currDate.toLocaleDateString("en-AU", { weekday: "shor
 const tomorrow           = new Date(currDate); tomorrow.setDate(tomorrow.getDate() + 1);
 const tomorrowDateChecks = tomorrow.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" });
 const BG_DARKNESS = 0.3;
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
 
 // DETERMINES LIST OF HOURS TO DISPLAY IN CURRENT DAY FORECAST IN 24HR TIME.
 const weatherHourIndex = [
@@ -91,7 +93,7 @@ export default function Home() {
 
   const [calendar, setCalendar] = useState([]);
   async function fetchCalendar() {
-    const response = await fetch("http://localhost:8000/api/calendar")
+    const response = await fetch(`http://${API_URL}:8000/api/calendar`)
     const data = await response.json();
 
     let calendarCollection = [];
@@ -135,7 +137,7 @@ export default function Home() {
 
   const [travelOptions, setTravelOptions] = useState([]);
   async function getResultTravelOptions(location_code) {
-    const response = await fetch(`http://localhost:8000/api/travelTo/${location_code}`)
+    const response = await fetch(`http://${API_URL}:8000/api/travelTo/${location_code}`)
     const data = await response.json();
 
     let travelCollection = [];
@@ -172,7 +174,7 @@ export default function Home() {
 
   const [emails, setEmails] = useState([]);
   async function fetchEmail() {
-    const response = await fetch("http://localhost:8000/api/emails")
+    const response = await fetch(`http://${API_URL}:8000/api/emails`)
     const data = await response.json();
     setEmails(data);
   }
@@ -188,7 +190,7 @@ export default function Home() {
   }
 
   async function fetchWeather() {
-    const response = await fetch("http://localhost:8000/api/weather")
+    const response = await fetch(`http://${API_URL}:8000/api/weather`)
     const data = await response.json();
     setWeather(data);
     setCurrentWeather(data.current);
@@ -279,7 +281,7 @@ export default function Home() {
 
   // Get random images from the backend
   async function fetchBackgrounds() {
-    const response = await fetch("http://localhost:8000/api/background");
+    const response = await fetch(`http://${API_URL}:8000/api/background`);
     const images = await response.json();
     setBackgrounds(images);
   }
