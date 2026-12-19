@@ -22,8 +22,8 @@ This project was built mainly for own personal convenience and to practice Docke
 - **Networking and security:** firewall rules (ufw), CORS, and local-network-only access.
 - **Database** : None necessary
 
-## gitdiragram
-![alt text](image.png)
+## Diagram
+![alt text](image-1.png)
 
 ## API endpoints
 | Endpoint | Returns |
