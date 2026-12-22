@@ -2,12 +2,12 @@ name: CI workflow
 
 on:
   push:
-    - branches:
+    branches:
       - "main"
 
-job:
+jobs:
   build:
-    runs_on: ubuntu-latest
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: backend
@@ -25,17 +25,22 @@ job:
         with:
             python-version : '3.12'
 
-      - name : Set up Python
-        run : setup-python
-
       - name: Install dependencies # Install dependencies
         run: npm ci
+        working-directory: frontend
 
       - name : Flag problems
         run : npm run lint
+        working-directory: frontend
 
       - name: Run build
         run: npm run build
+        working-directory: frontend
+
+      - name: Install backend dependencies
+        run: pip install -r ci_test_req.txt
+        working-directory: backend
 
       - name : Run back end tests
         run : pytest
+        working-directory: backend
