@@ -39,8 +39,8 @@ jobs:
 
       - name: Install backend dependencies
         run: pip install -r ci_test_req.txt
-        working-directory: backend
+        working-directory: .
 
       - name : Run back end tests
-        run : pytest
+        run : python -m pytest
         working-directory: backend

@@ -6,6 +6,7 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI, HTTPException
 
 import requests
 import importlib
@@ -50,6 +51,8 @@ def get_travel(location : str):
         "south-yarra"       : { "LATITUDE" : -37.8384, "LONGITUDE" : 144.9925},
         "flinders-street"   : { "LATITUDE" : -37.8183, "LONGITUDE" : 144.9671},
         }
+    if location not in TRIP_LOCATIONS:
+        raise HTTPException(status_code=404, detail="Unknown location")
     TARGET_LAT  = TRIP_LOCATIONS[location]["LATITUDE" ]
     TARGET_LONG = TRIP_LOCATIONS[location]["LONGITUDE"] 
     MAX_TRAVEL_TIME_IN_MINS = 120

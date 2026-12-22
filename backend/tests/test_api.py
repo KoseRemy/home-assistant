@@ -2,8 +2,8 @@ import os
 from unittest.mock import patch, MagicMock
 
 os.environ.setdefault("ALLOWED_ORIGINS", "http://localhost:3000")
-os.environ.setdefault("HOME_LATITUDE", "-37.81")
-os.environ.setdefault("HOME_LONGITUDE", "144.96")
+os.environ.setdefault("LATITUDE", "-37.81")
+os.environ.setdefault("LONGITUDE", "144.96")
 
 from fastapi.testclient import TestClient
 from api import app
