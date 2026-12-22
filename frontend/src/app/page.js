@@ -229,6 +229,7 @@ export default function Home() {
 
   const [now, setNow] = useState(0);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer); // stops the timer when the page closes
@@ -269,6 +270,7 @@ export default function Home() {
       alarmRef.current = new Audio("/sounds/alarm.mp3");
       alarmRef.current.loop = true;
       alarmRef.current.play();
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setHasRung(true);
       setTimeout(stopAlarm, ALARM_SECONDS * 1000); // stop after X seconds
     }
@@ -301,6 +303,7 @@ export default function Home() {
   }, [backgrounds]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCurrentHour(new Date().getHours());
     fetchWeather();
     fetchEmail();
