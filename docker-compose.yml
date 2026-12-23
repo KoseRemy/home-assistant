@@ -19,7 +19,9 @@ services:
     networks:
       - local-llm
     restart: unless-stopped
-
+    environment:
+      - TZ=Australia/Melbourne
+      
 networks:
   local-llm:
     external: true
