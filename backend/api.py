@@ -44,7 +44,6 @@ app.add_middleware(
 
 
 # Hard Set PTV Locations
-
 weather_result_saved = ""
 #https://api.transitous.org/api/v6/plan?fromPlace=-37.101,144.102312312&toPlace=-37.8100,144.9628&numItineraries=3
 @app.get("/api/travelTo/{location}") #http://127.0.0.1:8000/api/travelTo/melbourne-central
@@ -71,10 +70,33 @@ def get_travel(location : str):
     response = requests.get("https://api.transitous.org/api/v6/plan", params=params, headers=headers)
     return response.json()
 
-@app.get("/api/outfit") # http://ollama:11434/api/generate #
+@app.get("/api/rmit-week") # http://127.0.0.1:8000/api/rmit-week
+def get_rmit_week():
+    melbourne = ZoneInfo("Australia/Melbourne")
+    today = datetime.datetime.now(melbourne).date()
+    current_label = "No week"
+
+    with open("local-llm-context/rmit-weeks.txt") as file:
+        for line in file:
+            line = line.strip()
+
+            if line == "" or line.startswith("#"):
+                continue
+
+            date_text, label = line.split(",")
+            monday = datetime.date.fromisoformat(date_text)
+
+            if monday <= today:
+                current_label = label
+
+    if (today - monday).days > 6 and current_label == label:
+        current_label = "No week"
+    return {"week": current_label}
+
+
+@app.get("/api/outfit")
 def get_ai_outfit():
-   
-    load_dotenv("local-llm-context/llm-config.txt")
+    load_dotenv("local-llm-context/ai-suggestion-config.txt")
     CONTEXT       = os.getenv("CONTEXT")
     CONDITIONS    = os.getenv("CONDITIONS")
     TIMING_WINDOW = os.getenv("TIMING_WINDOW")
@@ -114,7 +136,6 @@ def get_ai_outfit():
     }
     llm_reply = requests.post( OLLAMA_URL + "/api/generate", json=params)
     return {"outfit": llm_reply.json()["response"]}
-
 
 @app.get("/api/weather") # http://127.0.0.1:8000/api/weather
 def get_weather():

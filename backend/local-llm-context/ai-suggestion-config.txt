@@ -20,5 +20,3 @@ CONDITIONS=" Your suggestions are based on these rules and conditons :
    Example: 'Hoodie, long pants, sneakers, take an umbrella.'
 7. If you dont have any weather information say no weather info recieved.
 "
-
-

@@ -27,7 +27,6 @@ const today = {
     month: "long",
     year: "numeric",
   }),
-  rmitWeek: "Week x",
 };
 
 const weatherCodes = {
@@ -265,6 +264,13 @@ export default function Home() {
     }
   }
 
+  const [rmitWeek, setRmitWeek] = useState("");
+  async function fetchRmitWeek() {
+    const response = await fetch(`http://${API_URL}:8000/api/rmit-week`)
+    const data = await response.json();
+    setRmitWeek(data.week);
+  }
+
   useEffect(() => {
     if (travelStep !== 3) stopAlarm();
   }, [travelStep])
@@ -318,6 +324,7 @@ export default function Home() {
     fetchBackgrounds();
     fetchWeather();
     fetchSuggestion();
+    fetchRmitWeek();
 
     const WEATHER_REFRESH_RATE_MINS = 30;
     const EMAIL_REFRESH_RATE_MINS = 2;
@@ -327,6 +334,7 @@ export default function Home() {
         fetchWeather(); 
         fetchSuggestion();
         setCurrentHour(new Date().getHours());
+        fetchRmitWeek();
     }, WEATHER_REFRESH_RATE_MINS * 60 * 1000);
 
     const emailRefresh = setInterval(() => {
@@ -370,7 +378,7 @@ export default function Home() {
         <h1 className="text-2xl font-semibold tracking-tight">Hello {today.name}</h1>
         <p className="text-sm text-zinc-100">{today.date}</p>
         <span className="rounded-full bg-orange-500/15 px-3 py-1 text-sm font-medium text-orange-400">
-          {today.rmitWeek}
+          {rmitWeek}
         </span>
 
         <nav className="ml-auto flex items-center gap-1 rounded-full border border-white/10 bg-[#141110]/90 p-1 backdrop-blur">
