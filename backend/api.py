@@ -90,8 +90,7 @@ def get_ai_outfit():
     WEATHER_INFORMATION = ""
     melbourne = ZoneInfo("Australia/Melbourne")
     current_hour = datetime.datetime.now(melbourne).strftime("%Y-%m-%dT%H:00")
-    print("current_hour:", current_hour)
-    print("first hours in list:", hourly["time"][:3])
+
     start = hourly["time"].index(current_hour)
     for i in range(start, start + 5):
         hour  = hourly["time"][i][11:16]
@@ -113,9 +112,8 @@ def get_ai_outfit():
             "num_ctx": 2048 
         }
     }
-    #llm_reply = requests.post( OLLAMA_URL + "/api/generate", body=params)
-    llm_reply = requests.post("http://localhost:11434/api/generate", json=params)
-    return llm_reply.json()
+    llm_reply = requests.post( OLLAMA_URL + "/api/generate", json=params)
+    return {"outfit": llm_reply.json()["response"]}
 
 
 @app.get("/api/weather") # http://127.0.0.1:8000/api/weather
