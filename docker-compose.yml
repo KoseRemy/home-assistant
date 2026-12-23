@@ -16,4 +16,10 @@ services:
     volumes:
       - ./backend/token.json:/app/token.json
       - ./backend/oAuth.json:/app/oAuth.json
+    networks:
+      - local-llm
     restart: unless-stopped
+
+networks:
+  local-llm:
+    external: true

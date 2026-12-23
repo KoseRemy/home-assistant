@@ -61,9 +61,6 @@ const weatherCodes = {
   99: { icon: "⛈️", label: "Severe thunderstorm with hail" },
 };
 
-// Note to self : AI recommends to bring umbrella or outfit if I were to leave from NOW.
-const outfit = "T-shirt and shorts. Bring sunscreen, UV is very high this afternoon.";
-
 const ptvOptions = [
   { id: 1, place: "Melbourne Central",       code: "melbourne-central", img : "/img/melcen.avif"},
   { id: 2, place: "Flinders Street Station", code: "flinders-street" , img : "/img/flinders.avif"},
@@ -189,6 +186,13 @@ export default function Home() {
     getResultTravelOptions(option.code)
   }
 
+  const [suggestion, setSuggestion] = useState("...")
+  async function fetchSuggestion() {
+    const response = await fetch(`http://${API_URL}:8000/api/outfit`)
+    const data = await response.json();
+    setSuggestion(data);
+  }
+
   async function fetchWeather() {
     const response = await fetch(`http://${API_URL}:8000/api/weather`)
     const data = await response.json();
@@ -309,6 +313,7 @@ export default function Home() {
     fetchEmail();
     fetchCalendar();
     fetchBackgrounds();
+    fetchSuggestion();
   }, []);
 
   function formatTime(isoString) {
@@ -404,9 +409,9 @@ export default function Home() {
             <div className="w-1/4 rounded-xl border border-white/10 bg-white/5 p-3">
               <p className="flex items-center gap-2 text-sm font-medium">
                 <span className="h-2 w-2 shrink-0 rounded-full bg-orange-500"></span>
-                Aito outfit
+                Muve suggestion
               </p>
-              <p className="mt-2 text-sm text-zinc-400">{outfit}</p>
+              <p className="mt-2 text-sm text-zinc-400">{suggestion}</p>
             </div>
           </div>
 

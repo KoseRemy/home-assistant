@@ -16,9 +16,10 @@ import datetime
 import os
 from dotenv import load_dotenv
 load_dotenv()
+
 HOME_LATITUDE = float(os.getenv("LATITUDE"))
 HOME_LONGITUDE = float(os.getenv("LONGITUDE"))
-
+OLLAMA_URL = os.getenv("OLLAMA_URL")
 
 
 # ---------------------------------------------
@@ -43,6 +44,7 @@ app.add_middleware(
 
 # Hard Set PTV Locations
 
+weather_result_saved = ""
 #https://api.transitous.org/api/v6/plan?fromPlace=-37.101,144.102312312&toPlace=-37.8100,144.9628&numItineraries=3
 @app.get("/api/travelTo/{location}") #http://127.0.0.1:8000/api/travelTo/melbourne-central
 def get_travel(location : str):
@@ -68,19 +70,60 @@ def get_travel(location : str):
     response = requests.get("https://api.transitous.org/api/v6/plan", params=params, headers=headers)
     return response.json()
 
+@app.get("/api/outfit") # http://ollama:11434/api/generate #
+def get_ai_outfit():
+   
+    load_dotenv("local-llm-context/llm-config.txt")
+    CONTEXT       = os.getenv("CONTEXT")
+    CONDITIONS    = os.getenv("CONDITIONS")
+    TIMING_WINDOW = os.getenv("TIMING_WINDOW")
+    LLM_MODEL     = os.getenv("LLM_MODEL")
+
+    hourly = "" 
+    if not weather_result_saved:
+        hourly = get_weather()["hourly"]
+    else :
+        hourly = weather_result_saved
+
+    # Turn each hour into one short line
+    WEATHER_INFORMATION = ""
+    current_hour = datetime.datetime.now().strftime("%Y-%m-%dT%H:00")
+    start = hourly["time"].index(current_hour)
+    for i in range(start, start + 5):
+        hour  = hourly["time"][i][11:16]
+        temp  = hourly["temperature_2m"][i]
+        rain  = hourly["precipitation_probability"][i]
+        wind  = hourly["wind_speed_10m"][i]
+        uv    = hourly["uv_index"][i]
+        WEATHER_INFORMATION += f"{hour}: {temp}°C, {rain}% rain, wind {wind} km/h, UV {uv}\n"
+
+    params = {
+        "model" : LLM_MODEL,
+        "prompt": WEATHER_INFORMATION,
+        "system": CONTEXT + CONDITIONS + TIMING_WINDOW,
+        "stream": False
+    }
+    #llm_reply = requests.post( OLLAMA_URL + "/api/generate", body=params)
+    llm_reply = requests.post("http://localhost:11434/api/generate", json=params)
+    return {"outfit": llm_reply.json()["response"]}
+
+
 @app.get("/api/weather") # http://127.0.0.1:8000/api/weather
 def get_weather():
     params = {
         "latitude": HOME_LATITUDE,
         "longitude": HOME_LONGITUDE,
         "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,weather_code,sunrise,sunset",
-        "hourly": "temperature_2m,precipitation_probability,uv_index,weather_code",
+        "hourly": "temperature_2m,precipitation_probability,uv_index,weather_code,wind_speed_10m",
         "timezone": "auto",
         "forecast_days": 7,
         "current": "temperature_2m,weather_code",
     }
+    global weather_result_saved
     response = requests.get("https://api.open-meteo.com/v1/forecast", params=params)
-    return response.json()
+    data = response.json()
+    weather_result_saved = data["hourly"]
+    return data
 
 def get_google_creds():
     creds = None
