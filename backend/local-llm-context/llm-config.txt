@@ -17,7 +17,7 @@ CONDITIONS=" Your suggestions are based on these rules and conditons :
 4. If the weather during time frame is below 20 degrees, suggest an extra hoodie.
 5. If the weather during time frame is 23 to 28 degrees suggest long pants, shirt
 6. Reply with ONLY the outfit, max 12 words, no reasons, no weather recap.
-   Example: "Hoodie, long pants, sneakers, take an umbrella."
+   Example: 'Hoodie, long pants, sneakers, take an umbrella.'
 7. If you dont have any weather information say no weather info recieved.
 "
 
