@@ -7,6 +7,7 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, HTTPException
+from zoneinfo import ZoneInfo
 
 import requests
 import importlib
@@ -87,7 +88,10 @@ def get_ai_outfit():
 
     # Turn each hour into one short line
     WEATHER_INFORMATION = ""
-    current_hour = datetime.datetime.now().strftime("%Y-%m-%dT%H:00")
+    melbourne = ZoneInfo("Australia/Melbourne")
+    current_hour = datetime.datetime.now(melbourne).strftime("%Y-%m-%dT%H:00")
+    print("current_hour:", current_hour)
+    print("first hours in list:", hourly["time"][:3])
     start = hourly["time"].index(current_hour)
     for i in range(start, start + 5):
         hour  = hourly["time"][i][11:16]
@@ -101,11 +105,17 @@ def get_ai_outfit():
         "model" : LLM_MODEL,
         "prompt": WEATHER_INFORMATION,
         "system": CONTEXT + CONDITIONS + TIMING_WINDOW,
-        "stream": False
+        "stream": False,
+        "think": False,           # skip the reasoning step
+        "keep_alive": "30m",
+        "options": {
+            "num_predict": 30,    # cap the reply length (one sentence)
+            "num_ctx": 2048 
+        }
     }
     #llm_reply = requests.post( OLLAMA_URL + "/api/generate", body=params)
     llm_reply = requests.post("http://localhost:11434/api/generate", json=params)
-    return {"outfit": llm_reply.json()["response"]}
+    return llm_reply.json()
 
 
 @app.get("/api/weather") # http://127.0.0.1:8000/api/weather

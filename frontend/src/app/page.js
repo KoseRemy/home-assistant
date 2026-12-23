@@ -190,7 +190,7 @@ export default function Home() {
   async function fetchSuggestion() {
     const response = await fetch(`http://${API_URL}:8000/api/outfit`)
     const data = await response.json();
-    setSuggestion(data);
+    setSuggestion(data.outfit);
   }
 
   async function fetchWeather() {
