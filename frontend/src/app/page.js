@@ -231,6 +231,8 @@ export default function Home() {
     setTodayWeather(weatherCollection[currentWeatherDay]);
   }
 
+
+
   const [now, setNow] = useState(0);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -251,6 +253,7 @@ export default function Home() {
     return result
   }
 
+  // Timer -----------
   const ALARM_SECONDS = 30; // how long it rings
   const alarmRef = useRef(null);
   const [hasRung, setHasRung] = useState(false);
@@ -280,19 +283,19 @@ export default function Home() {
     }
   }, [now]);
 
-  // BACKGROUND
+  // BACKGROUND ----------------
   const BG_CHANGE_SECONDS = 5000; // how often it changes
   const [backgrounds, setBackgrounds] = useState([]);
   const [bgIndex, setBgIndex] = useState(0);
 
-  // Get random images from the backend
+  // BACKGROUND : Fetch BG Images
   async function fetchBackgrounds() {
     const response = await fetch(`http://${API_URL}:8000/api/background`);
     const images = await response.json();
     setBackgrounds(images);
   }
 
-  // Move to the next image every X seconds
+  // BACKGROUND : Updates Image by interval
   useEffect(() => {
     if (backgrounds.length === 0) return;
 
@@ -306,14 +309,39 @@ export default function Home() {
     return () => clearInterval(timer);
   }, [backgrounds]);
 
+  // Initial Load up ----------------------------------------
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCurrentHour(new Date().getHours());
-    fetchWeather();
     fetchEmail();
     fetchCalendar();
     fetchBackgrounds();
+    fetchWeather();
     fetchSuggestion();
+
+    const WEATHER_REFRESH_RATE_MINS = 30;
+    const EMAIL_REFRESH_RATE_MINS = 2;
+    const CALENDAR_REFRESH_RATE_MINS = 120;
+
+    const weatherRefresh = setInterval(() => {
+        fetchWeather(); 
+        fetchSuggestion();
+        setCurrentHour(new Date().getHours());
+    }, WEATHER_REFRESH_RATE_MINS * 60 * 1000);
+
+    const emailRefresh = setInterval(() => {
+      fetchEmail();
+    },EMAIL_REFRESH_RATE_MINS * 60 * 1000);
+
+    const calendarRefresh = setInterval(() => {
+      fetchCalendar();
+    },CALENDAR_REFRESH_RATE_MINS * 60 * 1000);
+
+    return () => {
+      clearInterval(weatherRefresh);
+      clearInterval(emailRefresh);
+      clearInterval(calendarRefresh);
+    };
   }, []);
 
   function formatTime(isoString) {
