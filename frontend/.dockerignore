@@ -8,4 +8,3 @@ out/
 .cache/
 .next/
 .git/
-.env*
