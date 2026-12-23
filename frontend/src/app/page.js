@@ -377,7 +377,7 @@ export default function Home() {
       <div className="flex shrink-0 items-center gap-4">
         <h1 className="text-2xl font-semibold tracking-tight">Hello {today.name}</h1>
         <p className="text-sm text-zinc-100">{today.date}</p>
-        <span className="rounded-full bg-orange-500/15 px-3 py-1 text-sm font-medium text-orange-400">
+        <span className="rounded-full bg-orange-950/70 px-3 py-1 text-sm font-medium text-orange-400">
           {rmitWeek}
         </span>
 
