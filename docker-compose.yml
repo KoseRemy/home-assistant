@@ -5,6 +5,8 @@ services:
       - "3000:3000"
     depends_on:
       - backend
+    networks:
+      - proxy
     restart: unless-stopped
 
   backend:
@@ -24,4 +26,6 @@ services:
       
 networks:
   local-llm:
+    external: true
+  proxy:
     external: true
