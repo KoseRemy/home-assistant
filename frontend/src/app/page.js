@@ -8,8 +8,8 @@ const BG_DARKNESS = 0.3;
 
 // DETERMINES LIST OF HOURS TO DISPLAY IN CURRENT DAY FORECAST IN 24HR TIME.
 const weatherHourIndex = [
-  6,8,10,12,
-  13,14,15,16,17,18,19,20,21
+  4,5,6,8,10,12,
+  13,14,15,16,17,18,19,20,21,22,23,24, 25, 26
 ];
 const USERNAME = "Remy";
 const tabs = ["Dashboard", "Server", "Live"];
@@ -92,6 +92,13 @@ export default function Home() {
     }
   );
   const [weatherView, setWeatherView] = useState("today")
+  const [activeTab, setActiveTab] = useState("Dashboard");
+
+
+
+
+
+
 
   const [calendar, setCalendar] = useState([]);
   async function fetchCalendar() {
@@ -374,6 +381,7 @@ export default function Home() {
 
 
   return (
+    
     <div
       className="h-screen bg-[#0b0908] bg-cover bg-center bg-fixed font-sans text-zinc-100"
       style={{ backgroundImage: backgrounds.length > 0 ? `url('${backgrounds[bgIndex]}')` : "none" }}
@@ -389,21 +397,23 @@ export default function Home() {
         </span>
 
         <nav className="ml-auto flex items-center gap-1 rounded-full border border-white/10 bg-[#141110]/90 p-1 backdrop-blur">
-          {tabs.map((tab, index) => (
-            <span
+          {tabs.map((tab) => (
+            <button
               key={tab}
+              onClick={() => setActiveTab(tab)}
               className={
-                index === 0
+                activeTab === tab
                   ? "rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium text-zinc-100 cursor-pointer"
                   : "rounded-full px-4 py-1.5 text-sm font-medium text-zinc-400 hover:text-zinc-100 cursor-pointer"
               }
             >
               {tab}
-            </span>
+            </button>
           ))}
         </nav>
       </div>
 
+    {activeTab === "Dashboard" && (
       <main className="grid min-h-0 flex-1 grid-cols-3 grid-rows-2 gap-3">
 
         {/* WEATHER */}
@@ -462,14 +472,14 @@ export default function Home() {
 
           {/* HOURLY STRIP (current hour highlighted in orange) */}
           {weatherView === "today" && (
-            <div className="mt-auto flex justify-between rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2">
+              <div className="mt-auto flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2">
               {todayWeather.weatherSelections.map((temp, hour) => (
                 <div
                   key={hour}
                   className={
                     weatherHourIndex[hour] === currentHour
-                      ? "flex flex-col items-center rounded-lg bg-orange-500/15 px-1.5 py-1 text-xs text-orange-400"
-                      : "flex flex-col items-center px-1.5 py-1 text-xs"
+                      ? "flex flex-col items-center rounded-lg bg-orange-500/15 px-3 py-1 text-xs text-orange-400"
+                      : "flex flex-col items-center px-2 py-1 text-xs"
                   }
                 >
                   <span className="text-zinc-500">
@@ -479,7 +489,7 @@ export default function Home() {
                     }
                   </span>
                   <span className="mt-1 text-xl">{weatherCodes[todayWeather.weatherIconSelections[hour]]?.icon}</span>
-                  <span className="text-base font-medium">{temp}°</span>
+                  <span className="text-base font-small">{temp}°</span>
                 </div>
               ))}
             </div>
@@ -683,6 +693,14 @@ export default function Home() {
           </ul>
         </section>
       </main>
+      )}
+
+      {activeTab === "Server" && (
+        <main className="flex min-h-0 flex-1 gap-4">
+          <section className={`${card} flex-1 p-4`}>Server stuff here</section>
+        </main>
+      )}
+
       </div>
     </div>
   );
