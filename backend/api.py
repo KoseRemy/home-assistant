@@ -8,6 +8,7 @@ from googleapiclient.errors import HttpError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, HTTPException
 from zoneinfo import ZoneInfo
+import random
 
 import requests
 import importlib
@@ -94,6 +95,44 @@ def get_rmit_week():
         current_label = "No week"
     return {"week": current_label}
 
+YOUTUBE_KEY = os.getenv("YOUTUBE_API")
+
+@app.get("/api/live")
+def get_live():
+    MAX_RESULTS = 10
+    CAM_OPTIONS = [
+        # Cities
+        "Tokyo", "Kyoto", "Osaka", "Seoul", "Shibuya crossing", "Hong Kong",
+        "Singapore", "Bangkok", "Taipei", "Dubai", "Istanbul", "Jerusalem",
+        "Paris", "London", "Amsterdam", "Venice", "Rome", "Prague", "Barcelona",
+        "Lisbon", "Dublin", "Edinburgh", "Reykjavik", "Oslo", "Stockholm",
+        "New York Times Square", "Chicago", "Las Vegas", "San Francisco",
+        "Miami Beach", "New Orleans", "Toronto", "Vancouver", "Rio de Janeiro",
+        "Buenos Aires", "Mexico City", "Havana", "Sydney Harbour", "Melbourne",
+        "Auckland",
+
+        # Wildlife
+        "African safari waterhole", "Namibia waterhole", "Kenya wildlife",
+        "eagle nest", "bald eagle nest", "panda", "penguin", "polar bear",
+        "aquarium", "coral reef", "jellyfish", "bird feeder", "owl nest",
+        "elephant", "giraffe", "otter", "koala", "puppy", "kitten",
+    ]
+    url = "https://www.googleapis.com/youtube/v3/search"
+    params = {
+        "part": "snippet",
+        "eventType": "live",
+        "type": "video",
+        "q": f"{random.choice(CAM_OPTIONS)} live cam",
+        "maxResults": MAX_RESULTS,
+        "key": YOUTUBE_KEY,
+    }
+    response = requests.get(url, params=params)
+    data = response.json()
+
+    print(data)
+    item = random.choice(data["items"])
+
+    return {"videoId": item["id"]["videoId"]}
 
 @app.get("/api/outfit")
 def get_ai_outfit():

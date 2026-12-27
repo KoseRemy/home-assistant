@@ -129,7 +129,7 @@ export default function Home() {
         day: "numeric",
         month: "short"
       })
-
+      
       let calendarEvent = {
         id        : data[i].id,
         title     : data[i].summary,
@@ -379,6 +379,13 @@ export default function Home() {
     return `${hours}h ${mins}m`;
   }
 
+  const [liveId, setLiveId] = useState(null);
+  async function fetchLive() {
+    const newTab = window.open("", "_blank");
+    const response = await fetch(`/api/live`);
+    const data = await response.json();
+    newTab.location.href = `https://www.youtube.com/embed/${data.videoId}?autoplay=1&mute=1`;
+  }
 
   return (
     
@@ -400,7 +407,11 @@ export default function Home() {
           {tabs.map((tab) => (
             <button
               key={tab}
-              onClick={() => setActiveTab(tab)}
+              onClick={ () => {
+                  setActiveTab(tab)
+                  if (tab === "Live"){fetchLive()}
+                  }
+                }
               className={
                 activeTab === tab
                   ? "rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium text-zinc-100 cursor-pointer"
