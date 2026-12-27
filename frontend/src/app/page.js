@@ -61,9 +61,9 @@ const weatherCodes = {
 };
 
 const ptvOptions = [
-  { id: 1, place: "Melbourne Central",       code: "melbourne-central", img : "/img/melcen.avif"},
-  { id: 2, place: "Flinders Street Station", code: "flinders-street" , img : "/img/flinders.avif"},
-  { id: 3, place: "South Yarra Station",     code: "south-yarra" , img : "/img/SY.avif"},
+  { id: 1, place: "Melbourne Central",       code: "melbourne-central", img : "/dashboard/img/melcen.avif"},
+  { id: 2, place: "Flinders Street Station", code: "flinders-street" , img : "/dashboard/img/flinders.avif"},
+  { id: 3, place: "South Yarra Station",     code: "south-yarra" , img : "/dashboard/img/SY.avif"},
 ];
 
 export default function Home() {
@@ -89,7 +89,7 @@ export default function Home() {
 
   const [calendar, setCalendar] = useState([]);
   async function fetchCalendar() {
-    const response = await fetch(`http://${API_URL}:8000/api/calendar`)
+    const response = await fetch(`/api/calendar`)
     const data = await response.json();
 
     let calendarCollection = [];
@@ -280,7 +280,7 @@ export default function Home() {
 
     const leaveTime = new Date(selectedOption.startTime).getTime() - LEAVE_EARLY_MINS * 60000;
     if (now >= leaveTime) {
-      alarmRef.current = new Audio("/sounds/alarm.mp3");
+      alarmRef.current = new Audio("/dashboard/sounds/alarm.mp3");
       alarmRef.current.loop = true;
       alarmRef.current.play();
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -560,9 +560,9 @@ export default function Home() {
                     {option.legs.map((leg, index) => (
                       <span key={index}>
                         {index > 0 && " > "}
-                        {leg.mode === "WALK" && <><img src="/img/walk.png" alt="Walk" className="inline h-4 w-4 invert" /></>}
-                        {leg.mode === "BUS" && <><img src="/img/bus.png" alt="Bus" className="inline h-4 w-4" /> <span className="font-semibold text-zinc-200">{leg.routeShortName}</span> </>}
-                        {leg.mode === "SUBWAY" && <><img src="/img/train.png" alt="Train" className="inline h-4 w-4" /> <span className="font-semibold text-zinc-200">{leg.headSign.split(" via ")[0]}</span></>}
+                        {leg.mode === "WALK" && <><img src="/dashboard/img/walk.png" alt="Walk" className="inline h-4 w-4 invert" /></>}
+                        {leg.mode === "BUS" && <><img src="/dashboard/img/bus.png" alt="Bus" className="inline h-4 w-4" /> <span className="font-semibold text-zinc-200">{leg.routeShortName}</span> </>}
+                        {leg.mode === "SUBWAY" && <><img src="/dashboard/img/train.png" alt="Train" className="inline h-4 w-4" /> <span className="font-semibold text-zinc-200">{leg.headSign.split(" via ")[0]}</span></>}
                       </span>
                     ))}
                   </span>
@@ -596,9 +596,9 @@ export default function Home() {
 
                     <div className="flex flex-col">
                       <p className="text-sm font-medium">
-                        {leg.mode === "WALK"   && <><img src="/img/walk.png"  alt="Walk"  className="inline h-4 w-4 invert" /> Walk {Math.round((new Date(leg.endTime) - new Date(leg.startTime)) / 60000)} mins</>}
-                        {leg.mode === "BUS"    && <><img src="/img/bus.png"   alt="Bus"   className="inline h-4 w-4" /> <span className="text-lg font-bold">{leg.routeShortName}</span></>}
-                        {leg.mode === "SUBWAY" && <><img src="/img/train.png" alt="Train" className="inline h-4 w-4" /> To {leg.headSign.split(" via ")[0]}</>}
+                        {leg.mode === "WALK"   && <><img src="/dashboard/img/walk.png"  alt="Walk"  className="inline h-4 w-4 invert" /> Walk {Math.round((new Date(leg.endTime) - new Date(leg.startTime)) / 60000)} mins</>}
+                        {leg.mode === "BUS"    && <><img src="/dashboard/img/bus.png"   alt="Bus"   className="inline h-4 w-4" /> <span className="text-lg font-bold">{leg.routeShortName}</span></>}
+                        {leg.mode === "SUBWAY" && <><img src="/dashboard/img/train.png" alt="Train" className="inline h-4 w-4" /> To {leg.headSign.split(" via ")[0]}</>}
                       </p>
                       <p className="text-xs text-zinc-500">
                         Arrive {new Date(leg.endTime).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}
