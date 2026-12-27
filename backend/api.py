@@ -30,6 +30,7 @@ SCOPES = [
     "https://www.googleapis.com/auth/gmail.messages.readonly",
 ]
 
+load_dotenv("CORS_allowed_origins.txt")
 ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS").split(",")
 app = FastAPI()
 app.add_middleware(
