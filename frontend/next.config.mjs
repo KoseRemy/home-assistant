@@ -1,6 +1,23 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   basePath: "/dashboard",
+
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: "http://localhost:8000/api/:path*",
+        basePath: false,
+      },
+    ];
+  },
+
+  async redirects() {
+    return [
+      { source: "/", destination: "/dashboard", basePath: false, permanent: false },
+    ];
+  },
+
   /* config options here */
   devIndicators: false,
   cacheComponents: true,
@@ -15,5 +32,7 @@ const nextConfig = {
     },
   },
 };
+
+
 
 export default nextConfig;
