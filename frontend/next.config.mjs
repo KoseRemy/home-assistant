@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  basepath: "/dashboard"
   /* config options here */
   devIndicators: false,
   cacheComponents: true,
