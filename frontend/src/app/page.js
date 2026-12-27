@@ -91,6 +91,7 @@ export default function Home() {
     weatherIconSelections : [],
     }
   );
+  const [weatherView, setWeatherView] = useState("today")
 
   const [calendar, setCalendar] = useState([]);
   async function fetchCalendar() {
@@ -203,8 +204,9 @@ export default function Home() {
     setWeather(data);
     setCurrentWeather(data.current);
 
+    const WEATHER_DAYS_AMOUNT = 7;
     let weatherCollection = [];
-    for (let i = 0 ; i < 3 ; i++) {
+    for (let i = 0 ; i < WEATHER_DAYS_AMOUNT ; i++) {
       let currWeather = {...todayWeather,
         tempHigh      : data.daily.temperature_2m_max[i],
         tempLow       : data.daily.temperature_2m_min[i],
@@ -392,8 +394,8 @@ export default function Home() {
               key={tab}
               className={
                 index === 0
-                  ? "rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium text-zinc-100"
-                  : "rounded-full px-4 py-1.5 text-sm font-medium text-zinc-400 hover:text-zinc-100"
+                  ? "rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium text-zinc-100 cursor-pointer"
+                  : "rounded-full px-4 py-1.5 text-sm font-medium text-zinc-400 hover:text-zinc-100 cursor-pointer"
               }
             >
               {tab}
@@ -430,18 +432,20 @@ export default function Home() {
 
               {/* SUN */}
               <div className="flex flex-col gap-1">
-                <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">Sun</p>
+                <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">Today's Sunlight</p>
                 <div>
-                  <p className="text-xs text-zinc-500">Sunrise</p>
-                  <p className="text-base font-semibold">🌅 {formatTime(todayWeather.sunriseTime)}</p>
+                  <p className="text-xs text-zinc-500 py-0.5">🌅Sunrise at {formatTime(todayWeather.sunriseTime)} </p>
+                  <p className="text-xs text-zinc-500 py-0.5">🌇Sunset at {formatTime(todayWeather.sunsetTime)}</p>
+                  <p className="text-xs text-zinc-500 py-0.5">🌇{getDaylight(todayWeather.sunriseTime, todayWeather.sunsetTime)} of daylight</p>
                 </div>
                 <div>
-                  <p className="text-xs text-zinc-500">Sunset</p>
-                  <p className="text-base font-semibold text-orange-400">🌇 {formatTime(todayWeather.sunsetTime)}</p>
+                  <button 
+                    className="text-sm rounded-sm border border-white/10 bg-white/3 w-30 py-3 mt-2"
+                    onClick={() => setWeatherView(weatherView === "today" ? "week" : "today")}
+                    >
+                    {weatherView==="today" ? "view weekly " : weatherView==="week" ? "view today" : null}
+                  </button>
                 </div>
-                <p className="text-xs text-zinc-500">
-                  {getDaylight(todayWeather.sunriseTime, todayWeather.sunsetTime)} of daylight
-                </p>
               </div>
 
             </div>
@@ -457,27 +461,47 @@ export default function Home() {
           </div>
 
           {/* HOURLY STRIP (current hour highlighted in orange) */}
-          <div className="mt-auto flex justify-between rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2">
-            {todayWeather.weatherSelections.map((temp, hour) => (
-              <div
-                key={hour}
-                className={
-                  weatherHourIndex[hour] === currentHour
-                    ? "flex flex-col items-center rounded-lg bg-orange-500/15 px-1.5 py-1 text-xs text-orange-400"
-                    : "flex flex-col items-center px-1.5 py-1 text-xs"
-                }
-              >
-                <span className="text-zinc-500">
-                  {weatherHourIndex[hour] <= 12 ?
-                  <p>{weatherHourIndex[hour]   }AM </p> :
-                  <p>{weatherHourIndex[hour]-12}PM </p>
+          {weatherView === "today" && (
+            <div className="mt-auto flex justify-between rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2">
+              {todayWeather.weatherSelections.map((temp, hour) => (
+                <div
+                  key={hour}
+                  className={
+                    weatherHourIndex[hour] === currentHour
+                      ? "flex flex-col items-center rounded-lg bg-orange-500/15 px-1.5 py-1 text-xs text-orange-400"
+                      : "flex flex-col items-center px-1.5 py-1 text-xs"
                   }
-                </span>
-                <span className="mt-1 text-xl">{weatherCodes[todayWeather.weatherIconSelections[hour]]?.icon}</span>
-                <span className="text-base font-medium">{temp}°</span>
-              </div>
-            ))}
-          </div>
+                >
+                  <span className="text-zinc-500">
+                    {weatherHourIndex[hour] <= 12 ?
+                    <p>{weatherHourIndex[hour]   }AM </p> :
+                    <p>{weatherHourIndex[hour]-12}PM </p>
+                    }
+                  </span>
+                  <span className="mt-1 text-xl">{weatherCodes[todayWeather.weatherIconSelections[hour]]?.icon}</span>
+                  <span className="text-base font-medium">{temp}°</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* DAY BY DAY */}
+          {weatherView === "week" && weatherByDay && (
+            <div className="mt-auto flex justify-around rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2">
+              {weatherByDay.map((day) => (
+                <div key={day.day} className="flex flex-col items-center px-3 py-1 text-xs">
+                  <span className="text-zinc-500">
+                    {new Date(day.sunriseTime).toLocaleDateString("en-AU", { weekday: "short" })}
+                  </span>
+                  <span className="mt-1 text-2xl">{weatherCodes[day.weatherIcon]?.icon}</span>
+                  <span className="text-base font-medium">
+                    {day.tempHigh}° <span className="text-zinc-500">/ {day.tempLow}°</span>
+                  </span>
+                  <span className="text-zinc-500">Rain {day.rainChance}%</span>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* EMAILS */}
