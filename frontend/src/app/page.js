@@ -12,10 +12,10 @@ const weatherHourIndex = [
   13,14,15,16,17,18,19,20,21
 ];
 const USERNAME = "Remy";
-const tabs = ["Dashboard", "Weather", "Calendar"];
+const tabs = ["Dashboard", "Server", "Live"];
 
 // DESIGN: shared style for every dark card
-const card = "rounded-2xl border border-white/10 bg-[#141110]/90 backdrop-blur";
+const card = "rounded-sm border border-white/10 bg-[#141110]/90 backdrop-blur";
 
 const today = {
   name: USERNAME,
@@ -65,6 +65,13 @@ const ptvOptions = [
 ];
 
 export default function Home() {
+  const [todayDate, setTodayDate] = useState("");
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTodayDate(new Date().toLocaleDateString("en-AU", {
+      weekday: "long", day: "numeric", month: "long", year: "numeric",
+    }));
+  }, []);
   const [currentHour, setCurrentHour] = useState(0);
   const [currentWeather, setCurrentWeather] = useState({temperature_2m: "", weather_code: "", is_day: 1});
   const [currentWeatherDay, setCurrentWeatherDay] = useState(0);
@@ -374,7 +381,7 @@ export default function Home() {
       {/* HEADER */}
       <div className="flex shrink-0 items-center gap-4">
         <h1 className="text-2xl font-semibold tracking-tight">Hello {today.name}</h1>
-        <p className="text-sm text-zinc-100">{today.date}</p>
+        <p className="text-sm text-zinc-100">{todayDate}</p>
         <span className="rounded-full bg-orange-950/70 px-3 py-1 text-sm font-medium text-orange-400">
           {rmitWeek}
         </span>
@@ -395,7 +402,7 @@ export default function Home() {
         </nav>
       </div>
 
-      <main className="grid min-h-0 flex-1 grid-cols-3 grid-rows-2 gap-4">
+      <main className="grid min-h-0 flex-1 grid-cols-3 grid-rows-2 gap-3">
 
         {/* WEATHER */}
         <section className={`${card} col-span-2 flex min-h-0 flex-col gap-3 p-4`}>
