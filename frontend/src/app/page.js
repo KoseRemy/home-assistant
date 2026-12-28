@@ -9,7 +9,7 @@ const BG_DARKNESS = 0.3;
 // DETERMINES LIST OF HOURS TO DISPLAY IN CURRENT DAY FORECAST IN 24HR TIME.
 const weatherHourIndex = [
   4,5,6,8,10,12,
-  13,14,15,16,17,18,19,20,21,22,23,24, 25, 26
+  13,14,15,16,17,18,19,20,21,22,23,0,1,2,3
 ];
 const USERNAME = "Remy";
 const tabs = ["Dashboard", "Server", "Live"];
