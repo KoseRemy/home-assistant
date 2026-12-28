@@ -534,10 +534,9 @@ export default function Home() {
                     {new Date(day.sunriseTime).toLocaleDateString("en-AU", { weekday: "short" })}
                   </span>
                   <span className="mt-1 text-2xl">{weatherCodes[day.weatherIcon]?.icon}</span>
-                  <span className="text-base font-medium">
-                    {day.tempHigh}° <span className="text-zinc-500">/ {day.tempLow}°</span>
+                  <span className="text-sm font-medium">
+                    {day.tempHigh}°<span className="text-sm text-zinc-500"> - {day.tempLow}°</span>
                   </span>
-                  <span className="text-zinc-500">Rain {day.rainChance}%</span>
                 </div>
               ))}
             </div>
