@@ -472,7 +472,7 @@ export default function Home() {
 
               {/* SUN */}
               <div className="flex flex-col gap-1">
-                <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">Today's Sunlight</p>
+                <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">Today&apos;s Sunlight</p>
                 <div>
                   <p className="text-xs text-zinc-500 py-0.5">🌅Sunrise at {formatTime(todayWeather.sunriseTime)} </p>
                   <p className="text-xs text-zinc-500 py-0.5">🌇Sunset at {formatTime(todayWeather.sunsetTime)}</p>
