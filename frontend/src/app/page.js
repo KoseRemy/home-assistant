@@ -527,15 +527,15 @@ export default function Home() {
 
           {/* DAY BY DAY */}
           {weatherView === "week" && weatherByDay && (
-            <div className="mt-auto flex justify-around rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2">
+            <div className="mt-auto flex justify-around rounded-xl border border-white/5 gap-1 bg-white/[0.03] py-2">
               {weatherByDay.map((day) => (
-                <div key={day.day} className="flex flex-col items-center px-3 py-1 text-xs">
+                <div key={day.day} className="flex flex-col items-center py-1 text-xs">
                   <span className="text-zinc-500">
                     {new Date(day.sunriseTime).toLocaleDateString("en-AU", { weekday: "short" })}
                   </span>
                   <span className="mt-1 text-2xl">{weatherCodes[day.weatherIcon]?.icon}</span>
-                  <span className="text-sm font-medium">
-                    {day.tempHigh}°<span className="text-sm text-zinc-500"> - {day.tempLow}°</span>
+                  <span className="whitespace-nowrap text-xs font-medium">
+                    {day.tempHigh}°<span className="text-zinc-500"> - {day.tempLow}°</span>
                   </span>
                 </div>
               ))}
