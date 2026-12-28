@@ -379,12 +379,11 @@ export default function Home() {
     return `${hours}h ${mins}m`;
   }
 
-  const [liveId, setLiveId] = useState(null);
+  const [videoId, setVideoId] = useState(null);
   async function fetchLive() {
-    const newTab = window.open("", "_blank");
     const response = await fetch(`/api/live`);
     const data = await response.json();
-    newTab.location.href = `https://www.youtube.com/embed/${data.videoId}?autoplay=1&mute=1`;
+    setVideoId(data.videoId);
   }
 
   return (
@@ -403,7 +402,7 @@ export default function Home() {
           {rmitWeek}
         </span>
 
-        <nav className="ml-auto flex items-center gap-1 rounded-full border border-white/10 bg-[#141110]/90 p-1 backdrop-blur">
+        <nav className="ml-auto flex items-center gap-1 rounded-sm border border-white/10 bg-[#141110]/90 p-1 backdrop-blur">
           {tabs.map((tab) => (
             <button
               key={tab}
@@ -414,8 +413,8 @@ export default function Home() {
                 }
               className={
                 activeTab === tab
-                  ? "rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium text-zinc-100 cursor-pointer"
-                  : "rounded-full px-4 py-1.5 text-sm font-medium text-zinc-400 hover:text-zinc-100 cursor-pointer"
+                  ? "rounded-sm bg-white/10 px-4 py-1.5 text-sm font-medium text-zinc-100 cursor-pointer"
+                  : "rounded-small px-4 py-1.5 text-sm font-medium text-zinc-400 hover:text-zinc-100 cursor-pointer"
               }
             >
               {tab}
@@ -709,6 +708,19 @@ export default function Home() {
       {activeTab === "Server" && (
         <main className="flex min-h-0 flex-1 gap-4">
           <section className={`${card} flex-1 p-4`}>Server stuff here</section>
+        </main>
+      )}
+
+      {activeTab === "Live" && (
+        <main className="flex min-h-0 flex-1 gap-2">
+          <iframe 
+            src={`https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1`}
+            allow="autoplay; fullscreen"
+            allowFullScreen
+            className="h-full w-full"
+            referrerPolicy="strict-origin-when-cross-origin"
+            ></iframe>
+
         </main>
       )}
 
