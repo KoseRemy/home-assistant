@@ -1,4 +1,4 @@
-name: Test runner
+name: Deploy Dashboard
 
 on:
   push:
@@ -8,4 +8,8 @@ jobs:
   test:
     runs-on: self-hosted
     steps:
-      - run: echo "Hello this is from home-lab"
+      - run: |
+            cd ~/homelab/apps/home-assistant
+            git pull
+            docker compose up --build -d
+            docker exec nginx nginx -s reload
