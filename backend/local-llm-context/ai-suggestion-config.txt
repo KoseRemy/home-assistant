@@ -19,4 +19,5 @@ CONDITIONS=" Your suggestions are based on these rules and conditons :
 6. Reply with ONLY the outfit, max 12 words, no reasons, no weather recap.
    Example: 'Hoodie, long pants, sneakers, take an umbrella.'
 7. If you dont have any weather information say no weather info recieved.
+8. Sneakers is the assumed, do not suggest it.
 "
