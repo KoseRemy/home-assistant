@@ -386,6 +386,26 @@ export default function Home() {
     setVideoId(data.videoId);
   }
 
+  // Status Indicator
+  const [status, setStatus] = useState(false);
+  const statusColor = status ? "bg-green-500" : "bg-red-500";
+  async function fetchConnectivity() {
+    try{
+      const response = await fetch(`/api/connectivity`);
+      setStatus(response.ok)
+    } catch {
+      setStatus(false)
+    }
+  }
+ 
+  const STATUS_INDICATOR_REFRESH_TIMER = 3000; // 3s
+  useEffect(() => {
+    fetchConnectivity()
+    const timer = setInterval(() => fetchConnectivity(), STATUS_INDICATOR_REFRESH_TIMER);
+    return () => clearInterval(timer);
+  }, []);
+
+
   return (
     
     <div
@@ -414,9 +434,9 @@ export default function Home() {
               className={
                 activeTab === tab
                   ? "rounded-sm bg-white/10 px-4 py-1.5 text-sm font-medium text-zinc-100 cursor-pointer"
-                  : "rounded-small px-4 py-1.5 text-sm font-medium text-zinc-400 hover:text-zinc-100 cursor-pointer"
-              }
+                  : "rounded-sm px-4 py-1.5 text-sm font-medium text-zinc-400 hover:text-zinc-100 cursor-pointer"}
             >
+              {tab === "Server" && (<span className={`mr-2 inline-block h-2 w-2 rounded-full ${statusColor}`}></span>)}
               {tab}
             </button>
           ))}
@@ -657,7 +677,7 @@ export default function Home() {
                 ))}
               </ul>
 
-              {/* TIMER */}
+              {/* TIMER ---------------------------------------------------------- */}
               <div className="relative z-10 mx-auto flex h-36 w-2/5 flex-col justify-center self-center rounded-2xl border border-white/10 bg-[#1a1614]/95 px-6 py-3">
                 <div className="flex items-center justify-between">
                   <p className="text-sm text-zinc-400">Leave in</p>

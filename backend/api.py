@@ -97,6 +97,10 @@ def get_rmit_week():
 
 YOUTUBE_KEY = os.getenv("YOUTUBE_API")
 
+@app.get("/api/connectivity") # Runs frequently to indicate if its up
+def get_connection():
+    return "true"
+
 @app.get("/api/live")
 def get_live():
     MAX_RESULTS = 10
