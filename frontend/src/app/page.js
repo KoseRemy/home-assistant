@@ -399,6 +399,7 @@ export default function Home() {
   }
  
   const STATUS_INDICATOR_REFRESH_TIMER = 3000; // 3s
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => {
     fetchConnectivity()
     const timer = setInterval(() => fetchConnectivity(), STATUS_INDICATOR_REFRESH_TIMER);
