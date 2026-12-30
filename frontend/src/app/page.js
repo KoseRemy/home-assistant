@@ -725,9 +725,13 @@ export default function Home() {
       </main>
       )}
 
+
       {activeTab === "Server" && (
-        <main className="flex min-h-0 flex-1 gap-4">
-          <section className={`${card} flex-1 p-4`}>Server stuff here</section>
+        <main className="flex min-h-0 flex-1 gap-2">
+          <iframe 
+            src={"http://192.168.1.50:82"}
+            className={`${card} h-full flex-1`}
+          ></iframe>
         </main>
       )}
 
@@ -743,6 +747,7 @@ export default function Home() {
 
         </main>
       )}
+
 
       </div>
     </div>
