@@ -144,7 +144,7 @@ export default function Home() {
     setCalendar(calendarCollection);
   }
 
-  const [travelOptions, setTravelOptions] = useState([]);
+  const [travelOptions, sssssssssssssssssssssssssssssssssssssssssssssssssssssss] = useState([]);
   async function getResultTravelOptions(location_code) {
     const response = await fetch(`/api/travelTo/${location_code}`)
     const data = await response.json();
@@ -386,25 +386,41 @@ export default function Home() {
     setVideoId(data.videoId);
   }
 
-  // Status Indicator
-  const [status, setStatus] = useState(false);
-  const statusColor = status ? "bg-green-500" : "bg-red-500";
-  async function fetchConnectivity() {
+  // Status Indicator : Docker Services
+  const [dockerStatus, setDockerStatus] = useState(false);
+  const dockerStatusColor = dockerStatus ? "bg-green-500" : "bg-red-500";
+  async function fetchDockerConnectivity() {
     try{
       const response = await fetch(`/api/connectivity`);
-      setStatus(response.ok)
+      setDockerStatus(response.ok)
     } catch {
-      setStatus(false)
+      setDockerStatus(false)
     }
   }
  
-  const STATUS_INDICATOR_REFRESH_TIMER = 3000; // 3s
+  // Status Indicator : Server
+  const [serverStatus, setServerStatus] = useState(false);
+  const serverStatusColor = serverStatus ? "bg-green-500" : "bg-red-500";
+  async function fetchServerStatus() {
+    try{
+      fetch(`SERVER_IP` + `:` + `COCKPIT_PORT`)
+      setServerStatus(true)
+    }catch{
+      setServerStatus(false)
+    }
+  }
+
+  const STATUS_INDICATOR_REFRESH_TIMER = 3000; // 3 seconds
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => {
-    fetchConnectivity()
-    const timer = setInterval(() => fetchConnectivity(), STATUS_INDICATOR_REFRESH_TIMER);
+    fetchDockerConnectivity()
+    fetchServerStatus()
+    const timer = setInterval(() => fetchDockerConnectivity(), STATUS_INDICATOR_REFRESH_TIMER);
     return () => clearInterval(timer);
   }, []);
+
+
+
 
 
   return (
@@ -435,10 +451,20 @@ export default function Home() {
               className={
                 activeTab === tab
                   ? "rounded-sm bg-white/10 px-4 py-1.5 text-sm font-medium text-zinc-100 cursor-pointer"
-                  : "rounded-sm px-4 py-1.5 text-sm font-medium text-zinc-400 hover:text-zinc-100 cursor-pointer"}
-            >
-              {tab === "Server" && (<span className={`mr-2 inline-block h-2 w-2 rounded-full ${statusColor}`}></span>)}
-              {tab}
+                  : "rounded-sm px-4 py-1.5 text-sm font-medium text-zinc-400 hover:text-zinc-100 cursor-pointer"}>
+              
+              {
+              <div className="flex flex-row">
+                {tab === "Server" && (
+                  <div className="flex flex-col justify-center">
+                    <span className={`mr-2 mb-0.5 inline-block h-[25%] w-3 rounded-sm ${dockerStatusColor}`}></span>
+                    <span className={`mr-2 inline-block h-[25%] w-3 rounded-sm ${serverStatusColor}`}></span>
+                  </div>
+                )}
+                {tab}
+              </div>
+              }
+
             </button>
           ))}
         </nav>
@@ -734,7 +760,7 @@ export default function Home() {
           ></iframe>
           <iframe 
             src={"http://192.168.1.50:8081/"}
-            className={`${card} h-[900px] shrink-0`}
+            className={`${card} h-[920px] shrink-0`}
           ></iframe>
         </main>
 
