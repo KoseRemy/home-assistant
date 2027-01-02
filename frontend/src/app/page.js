@@ -727,12 +727,17 @@ export default function Home() {
 
 
       {activeTab === "Server" && (
-        <main className="flex min-h-0 flex-1 gap-2">
+        <main className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
           <iframe 
             src={"http://192.168.1.50:82"}
-            className={`${card} h-full flex-1`}
+            className={`${card} h-[440px] shrink-0`}
+          ></iframe>
+          <iframe 
+            src={"http://192.168.1.50:8081/"}
+            className={`${card} h-[900px] shrink-0`}
           ></iframe>
         </main>
+
       )}
 
       {activeTab === "Live" && (
@@ -747,6 +752,8 @@ export default function Home() {
 
         </main>
       )}
+
+
 
 
       </div>
